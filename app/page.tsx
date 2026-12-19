@@ -1,4 +1,3 @@
-import type { Metadata } from 'next';
 import Image from 'next/image';
 import { ArrowRight } from 'lucide-react';
 
@@ -16,21 +15,14 @@ import { Text } from '@/components/Text';
 import { projects } from '@/data/projects';
 import { cn } from '@/lib/utils';
 import { getDelayClass } from '@/utils/animations';
+import { pageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: {
-    absolute: 'Web8th | Websites and Web Tools in Kelowna & Regina',
-  },
+export const metadata = pageMetadata({
+  path: '/',
+  title: 'Web8th | Websites and Web Tools in Kelowna & Regina',
   description:
-    'Web8th is a two-person studio in Kelowna, BC and Regina, SK. We build websites that do real work for your business: blogs, bookings, client portals, admin dashboards, and integrations with the tools you already use.',
-  alternates: { canonical: '/' },
-  openGraph: {
-    title: 'Web8th | Websites and Web Tools in Kelowna & Regina',
-    description:
-      'Web8th is a two-person studio in Kelowna, BC and Regina, SK. We build websites that do real work for your business: blogs, bookings, client portals, admin dashboards, and integrations with the tools you already use.',
-    url: '/',
-  },
-};
+    'Two developers in Kelowna, BC and Regina, SK. We build websites, booking systems, client portals, and internal tools for local businesses.',
+});
 
 const whatWeBuild = [
   {
