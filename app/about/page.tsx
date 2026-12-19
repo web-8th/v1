@@ -1,36 +1,27 @@
-'use client';
-
-import { useEffect } from 'react';
-import { Handshake, MessageCircle, ShieldCheck, Store } from 'lucide-react';
-import Link from 'next/link';
-import { ArrowDown } from 'lucide-react';
-
+import { CtaButton } from '@/components/CtaButton';
 import {
-  Avatar,
-  AvatarFallback,
-  Badge,
-  Button,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui';
+  DopplerField,
+  DopplerHeadline,
+  DopplerRings,
+  PassingHeading,
+} from '@/components/doppler';
+import { Reveal } from '@/components/Reveal';
 import { Text } from '@/components/Text';
 import { cn } from '@/lib/utils';
 import { getDelayClass } from '@/utils/animations';
-import { HexagonBackground } from '@/components/animate-ui/components/backgrounds/hexagon';
 
 const founders = [
   {
     name: 'Rin Meng',
-    role: 'Co-founder & Developer',
+    initials: 'RM',
+    role: 'Co-founder and developer',
     city: 'Kelowna, BC',
     bio: 'Rin focuses on frontend design and CMS setup, turning rough ideas into clean, fast sites that local owners can actually manage themselves.',
   },
   {
     name: 'Noah Stewart',
-    role: 'Co-founder & Developer',
+    initials: 'NS',
+    role: 'Co-founder and developer',
     city: 'Regina, SK',
     bio: 'Noah gravitates toward the backend, architecture, data flow, and the kind of complex problems most developers avoid. He makes sure what we build can scale.',
   },
@@ -41,181 +32,121 @@ const principles = [
     title: 'Local first',
     description:
       'We understand how local businesses earn trust and we build with that in mind.',
-    icon: Store,
   },
   {
     title: 'Clear communication',
     description:
       'You always know what is happening, what is next, and what decisions matter.',
-    icon: MessageCircle,
   },
   {
     title: 'No lock-in contracts',
     description:
       'We scope based on what you need now, not on long agreements you do not want.',
-    icon: Handshake,
   },
   {
     title: 'You own your site',
     description:
       'Once launched, your domain, site and its content stay in your hands. Copyright is yours, built by Web8th.',
-    icon: ShieldCheck,
   },
 ];
 
 export default function AboutPage() {
-  useEffect(() => {
-    const scrollToHash = () => {
-      const { hash } = window.location;
-      if (!hash) return;
-      const target = document.getElementById(hash.slice(1));
-      if (target) {
-        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    };
-
-    scrollToHash();
-    window.addEventListener('hashchange', scrollToHash);
-    return () => window.removeEventListener('hashchange', scrollToHash);
-  }, []);
-
   return (
-    <div>
-      {/* Hero */}
-      <section
-        className='relative flex h-screen flex-col items-start justify-center gap-4
-          overflow-hidden text-center'
-      >
-        <HexagonBackground className='absolute inset-0 rounded-xl' />
+    <>
+      {/* Two sources, one for each founder, giving off rings at the same moment. */}
+      <section className='relative flex min-h-svh flex-col overflow-hidden border-b'>
+        <DopplerField
+          sources={founders.map(({ initials }) => (
+            <span key={initials} className='font-display text-xl font-black'>
+              {initials}
+            </span>
+          ))}
+        />
         <div
-          className='lg:pl-20 max-w-4xl space-y-4 pointer-events-none flex flex-col px-6
-            lg:justify-start'
+          className='page-x relative flex flex-1 flex-col justify-end pt-[46svh] pb-10
+            lg:justify-center lg:pt-24'
         >
+          <DopplerHeadline
+            lines={['Born on the', 'same day.', 'Built for this.']}
+            className='w-fit text-[clamp(1.75rem,9vw,5rem)] leading-[0.95]'
+          />
           <Text
-            variant='hd-xxl'
-            className={cn(
-              'tracking-tight fade-in-from-bottom not-dark:text-background text-left',
-              getDelayClass(1)
-            )}
+            size='lg'
+            className={cn('fade-in-from-bottom mt-6 max-w-lg', getDelayClass(3))}
           >
-            Born on the same day. Built for this.
+            We&apos;re birthday twins who got into building websites for fun.
           </Text>
-          <Text
-            variant='muted'
-            className={cn(
-              'not-dark:text-muted-background fade-in-from-bottom text-left',
-              getDelayClass(2)
-            )}
+          <CtaButton
+            href='#meet-the-team'
+            className={cn('fade-in-from-bottom mt-8 w-fit', getDelayClass(4))}
           >
-            Two developers, one shared name, and a commitment to doing the work right.
+            Meet the team
+          </CtaButton>
+        </div>
+      </section>
+
+      <section className='page-x grid grid-cols-1 gap-8 py-20 lg:grid-cols-2 lg:py-28'>
+        <PassingHeading lines={['How it', 'started']} />
+        <Reveal className='max-w-xl space-y-5'>
+          <Text size='lg'>
+            One project became another. Before long, friends and local business owners
+            were asking us to build for them too.
           </Text>
-          <Text
-            variant='muted'
-            className={cn('fade-in-from-bottom text-left', getDelayClass(3))}
-          >
-            We are birthday twins who got into building websites for fun. One project
-            became another. Before long, friends and local business owners were asking us
-            to build for them too.
+          <Text size='lg'>
+            Instead of running as two separate freelancers, we brought every project under
+            one shared name: Web8th. Our clients get both of us, and one place to find us.
           </Text>
-          <Text
-            variant='muted'
-            className={cn('fade-in-from-bottom text-left', getDelayClass(4))}
-          >
-            What started as a side hustle stayed personal, but it grew quickly. Instead of
-            running as two separate freelancers, we brought every project under one shared
-            name: Web8th.
-          </Text>
-          <Text
-            variant='muted'
-            className={cn('fade-in-from-bottom text-left', getDelayClass(5))}
-          >
-            That gives our clients a stronger team, a clearer process, and one trusted
-            place to find us. Different strengths, one standard, and a shared commitment
-            to doing the work right.
-          </Text>
-          <div className='flex justify-center'>
-            <Button
-              asChild
-              className={cn(
-                'mt-4 fade-in-from-bottom pointer-events-auto',
-                getDelayClass(3)
-              )}
-            >
-              <Link href='#meet-the-team'>
-                Learn more <ArrowDown />
-              </Link>
-            </Button>
+        </Reveal>
+      </section>
+
+      <section id='meet-the-team' className='scroll-mt-16 overflow-hidden border-t'>
+        <div className='page-x py-20 lg:py-28'>
+          <PassingHeading lines={['Meet the team']} />
+          <div className='mt-10 grid grid-cols-1 gap-16 md:grid-cols-2 md:gap-10'>
+            {founders.map((founder, index) => (
+              <div key={founder.name}>
+                {/* The two ring sets lean toward each other. */}
+                <DopplerRings
+                  from={index === 0 ? -0.2 : 0.2}
+                  to={index === 0 ? -1.1 : 1.1}
+                  className='w-full max-w-md'
+                >
+                  <span className='font-display text-5xl font-black font-stretch-[125%]'>
+                    {founder.initials}
+                  </span>
+                </DopplerRings>
+                <Reveal className='mt-8'>
+                  <h3 className='font-display text-2xl font-extrabold lg:text-3xl'>
+                    {founder.name}
+                  </h3>
+                  <Text className='mt-1'>
+                    {founder.role} in {founder.city}
+                  </Text>
+                  <Text variant='muted' className='mt-3 max-w-md'>
+                    {founder.bio}
+                  </Text>
+                </Reveal>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      <div
-        id='meet-the-team'
-        className='py-16 mx-auto flex w-full max-w-6xl flex-col gap-16 px-4 sm:px-6
-          border-x lg:px-8'
-      >
-        {/* Team */}
-        <section className='space-y-5'>
-          <Text
-            variant='hd-xl'
-            className={cn('tracking-tight fade-in-from-bottom', getDelayClass(1))}
-          >
-            Meet the team
-          </Text>
-          <div className='grid gap-4 md:grid-cols-2'>
-            {founders.map((founder, index) => (
-              <Card
-                key={founder.name}
-                className={cn('fade-in-from-bottom', getDelayClass(index + 3))}
-              >
-                <CardHeader className='flex flex-row items-center gap-4'>
-                  <Avatar className='h-full w-auto aspect-square self-stretch'>
-                    <AvatarFallback className='h-full aspect-square'>
-                      {founder.name.slice(0, 2).toUpperCase()}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div>
-                    <CardTitle>{founder.name}</CardTitle>
-                    <CardDescription>{founder.role}</CardDescription>
-                    <Badge variant='outline'>{founder.city}</Badge>
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <Text variant='muted' size='sm' className='text-muted-foreground'>
-                    {founder.bio}
-                  </Text>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </section>
-
-        {/* Principles */}
-        <section className='space-y-5'>
-          <Text
-            variant='hd-xl'
-            className={cn('tracking-tight fade-in-from-bottom', getDelayClass(1))}
-          >
-            Our approach
-          </Text>
-          <div className='grid gap-4 sm:grid-cols-2'>
+      <section className='inverted'>
+        <div className='page-x py-20 lg:py-28'>
+          <PassingHeading lines={['Our approach']} />
+          <dl className='mt-10 grid grid-cols-1 gap-x-16 gap-y-10 sm:grid-cols-2 lg:mt-14'>
             {principles.map((item, index) => (
-              <Card
-                key={item.title}
-                className={cn('fade-in-from-bottom', getDelayClass(index + 4))}
-              >
-                <CardHeader>
-                  <CardTitle className='flex items-center gap-2 text-lg'>
-                    <item.icon className='size-4 text-primary' />
-                    {item.title}
-                  </CardTitle>
-                  <CardDescription>{item.description}</CardDescription>
-                </CardHeader>
-              </Card>
+              <Reveal key={item.title} index={index}>
+                <dt className='font-display text-xl font-bold lg:text-2xl'>
+                  {item.title}
+                </dt>
+                <dd className='mt-2 max-w-md opacity-75'>{item.description}</dd>
+              </Reveal>
             ))}
-          </div>
-        </section>
-      </div>
-    </div>
+          </dl>
+        </div>
+      </section>
+    </>
   );
 }

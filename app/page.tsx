@@ -1,6 +1,21 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import Image from 'next/image';
+import { ArrowRight } from 'lucide-react';
+
+import { CtaButton } from '@/components/CtaButton';
+import {
+  DopplerField,
+  DopplerHeadline,
+  DopplerRings,
+  PassingHeading,
+} from '@/components/doppler';
+import { EighthMark } from '@/components/EighthMark';
+import { ProjectFeature } from '@/components/ProjectFeature';
+import { Reveal } from '@/components/Reveal';
+import { Text } from '@/components/Text';
+import { projects } from '@/data/projects';
+import { cn } from '@/lib/utils';
+import { getDelayClass } from '@/utils/animations';
 
 export const metadata: Metadata = {
   title: {
@@ -16,69 +31,31 @@ export const metadata: Metadata = {
     url: '/',
   },
 };
-import {
-  ArrowRight,
-  CalendarCheck,
-  Columns3Cog,
-  Component,
-  FileText,
-  FlaskConical,
-  Globe,
-  LayoutDashboard,
-  Newspaper,
-  Plug,
-  ScanEye,
-  ShieldCheck,
-  SquareChartGantt,
-  TrendingDown,
-  Users,
-  Wrench,
-} from 'lucide-react';
-
-import {
-  Button,
-  Card,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  Separator,
-} from '@/components/ui';
-import { Text } from '@/components/Text';
-import { GravityStarsBackground } from '@/components/animate-ui/components/backgrounds/gravity-stars';
-import { cn } from '@/lib/utils';
-import { getDelayClass } from '@/utils/animations';
-import { SitePreview } from '@/components/SitePreview';
-import { projects } from '@/data/projects';
 
 const whatWeBuild = [
   {
     title: 'Business websites',
     description: 'Fast, custom-designed sites with SEO built in from day one.',
-    icon: Globe,
   },
   {
     title: 'Content you control',
     description:
       'Blogs, galleries, and editable pages you can update yourself without calling us.',
-    icon: Newspaper,
   },
   {
     title: 'Forms and bookings',
     description:
       'Quote requests, appointment booking, and signups that land straight in your inbox or system.',
-    icon: CalendarCheck,
   },
   {
-    title: 'Internal tools and dashboards',
+    title: 'Internal tools',
     description:
       'Admin panels, client portals, and invoicing tools that replace spreadsheets and paperwork.',
-    icon: LayoutDashboard,
   },
   {
     title: 'Integrations',
     description:
       'Connect your site to the tools you already use, like payments, email, or scheduling.',
-    icon: Plug,
   },
 ];
 
@@ -86,20 +63,17 @@ const howWeWork = [
   {
     title: 'One quote. One job.',
     description:
-      'Tell us what you need. We scope it, give you one flat quote, and build it. No packages to compare, no tiers to decode.',
-    icon: FileText,
+      'Tell us what you need. We scope it, give you one flat quote, and build it.',
   },
   {
     title: 'If something breaks, we fix it',
     description:
-      'Bugs in anything we built are on us, and so are small tweaks like text or image swaps. Bigger changes or new features get their own flat quote, same as the first job.',
-    icon: Wrench,
+      'Bugs in anything we built are on us, and so are small tweaks like text or image swaps. Bigger changes get their own flat quote.',
   },
   {
     title: 'Optional care plan',
     description:
-      'Want us to keep it running? We handle hosting, security updates, backups, and monitoring so your site and tools stay fast and online.',
-    icon: ShieldCheck,
+      'Want us to keep it running? We handle hosting, security updates, backups, and monitoring.',
   },
 ];
 
@@ -107,323 +81,171 @@ const differentiators = [
   {
     title: 'Built around your business',
     description:
-      'We learn how you work first, then build the site and tools to match. Nothing generic, no templates.',
-    icon: Columns3Cog,
+      'We learn how you work first, then build the site and tools to match. No templates.',
   },
   {
     title: 'Grows with you',
     description:
       'Start with a simple site and add a blog, booking, or admin tools later without starting over.',
-    icon: Component,
-  },
-  {
-    title: 'SEO and performance built in',
-    description:
-      'Structure, metadata, and speed are part of the build, not something patched in later.',
-    icon: Globe,
   },
   {
     title: 'Direct access to us',
     description:
-      'You talk to the people writing the code. No account managers, no handoffs, no runaround.',
-    icon: ScanEye,
+      'You talk to the people writing the code. No account managers and no handoffs.',
   },
 ];
 
 export default function HomePage() {
   return (
-    <div className=''>
-      {/* Hero */}
-      <section
-        className='relative flex h-screen flex-col items-center justify-center gap-4 px-6
-          overflow-hidden text-center'
-      >
-        <Image
-          src='/okanagan.jpg'
-          alt=''
-          className='absolute inset-0 rounded-xl brightness-20 object-cover'
-          fill
+    <>
+      <section className='relative flex min-h-svh flex-col overflow-hidden'>
+        <DopplerField
+          followPointer
+          sources={[<EighthMark key='8th' className='w-9 translate-x-0.5' />]}
         />
-        <GravityStarsBackground className='absolute inset-0 rounded-xl' />
-        <div className='relative z-10 flex max-w-3xl flex-col items-center gap-4'>
+        <div
+          className='page-x relative flex flex-1 flex-col justify-end pt-[44svh] pb-10
+            lg:justify-center lg:pt-24'
+        >
+          <DopplerHeadline
+            lines={['Your', 'work,', 'visible.']}
+            className='w-fit text-[clamp(3rem,18.5vw,8.5rem)] leading-[0.86]'
+          />
           <Text
-            variant='hd-xxl'
-            className={cn(
-              'tracking-tight fade-in-from-bottom not-dark:text-background',
-              getDelayClass(2)
-            )}
+            size='lg'
+            className={cn('fade-in-from-bottom mt-6 max-w-lg', getDelayClass(3))}
           >
-            Websites that work as hard as you do
-          </Text>
-          <Text
-            variant='muted'
-            className={cn(
-              'not-dark:text-muted-background fade-in-from-bottom ',
-              getDelayClass(3)
-            )}
-          >
-            We&apos;re two developers in Kelowna and Regina who build websites around how
-            your business actually runs. That can be a fast, SEO-ready site, a blog you
-            update yourself, or the booking system, dashboard, or internal tool your team
-            uses every day. No templates, no agency overhead.
+            We&apos;re two developers in Kelowna and Regina. We build websites, booking
+            systems, and internal tools around how your business runs.
           </Text>
           <div
             className={cn(
-              'mt-4 flex flex-wrap justify-center gap-3 fade-in-from-bottom',
+              'fade-in-from-bottom mt-8 flex flex-wrap gap-3',
               getDelayClass(4)
             )}
           >
-            <Button asChild variant='secondary' size='lg'>
-              <Link href='/portfolio'>
-                See Our Work <SquareChartGantt />
-              </Link>
-            </Button>
-            <Button asChild size='lg'>
-              <Link href='/contact'>
-                Get a Free Quote <ArrowRight />
-              </Link>
-            </Button>
+            <CtaButton href='/contact'>Get a free quote</CtaButton>
+            <CtaButton href='/portfolio' variant='outline'>
+              See our work
+            </CtaButton>
           </div>
         </div>
       </section>
 
-      <div className='container mx-auto flex justify-center'>
-        <div
-          className='px-4 py-16 flex w-full max-w-6xl flex-col gap-20 lg:px-8
-            justify-center border-x'
-        >
-          <section className='space-y-6'>
-            <div className={cn('space-y-2 fade-in-from-bottom', getDelayClass(1))}>
-              <Text variant='hd-xl' className='tracking-tight md:text-4xl'>
-                What we build
-              </Text>
-              <Text variant='muted' className='max-w-2xl text-muted-foreground'>
-                Not just pages. We build the parts of your website that save you time and
-                bring in work.
-              </Text>
-            </div>
-            <div className='grid gap-4 sm:grid-cols-2 lg:grid-cols-3'>
-              {whatWeBuild.map((item, index) => (
-                <Card
-                  key={item.title}
-                  className={cn('fade-in-from-bottom', getDelayClass(index + 2))}
+      <section className='border-t'>
+        <div className='page-x py-20 lg:py-28'>
+          <PassingHeading lines={['What we build']} />
+          <ul className='mt-10 border-t lg:mt-14'>
+            {whatWeBuild.map((item) => (
+              <li key={item.title} className='group border-b'>
+                <Reveal
+                  className='grid grid-cols-1 gap-x-8 gap-y-2 py-6 md:grid-cols-2
+                    md:items-center lg:py-8'
                 >
-                  <CardHeader>
-                    <CardTitle className='flex items-center gap-2'>
-                      <item.icon className='size-4 text-primary' />
-                      {item.title}
-                    </CardTitle>
-                    <CardDescription>{item.description}</CardDescription>
-                  </CardHeader>
-                </Card>
-              ))}
-            </div>
-          </section>
-
-          <section className='space-y-6'>
-            <div className={cn('space-y-2 fade-in-from-bottom', getDelayClass(1))}>
-              <Text variant='hd-xl' className='tracking-tight md:text-4xl'>
-                How we work
-              </Text>
-              <Text variant='muted' className='max-w-2xl text-muted-foreground'>
-                One simple model for every project, big or small. No retainers, no
-                lock-in.
-              </Text>
-            </div>
-            <div className='grid gap-4 md:grid-cols-3'>
-              {howWeWork.map((item, index) => (
-                <Card
-                  key={item.title}
-                  className={cn('fade-in-from-bottom', getDelayClass(index + 3))}
-                >
-                  <CardHeader>
-                    <CardTitle className='flex items-center gap-2'>
-                      <item.icon className='size-4 text-primary' />
-                      {item.title}
-                    </CardTitle>
-                    <CardDescription>{item.description}</CardDescription>
-                  </CardHeader>
-                </Card>
-              ))}
-            </div>
-            <div
-              className={cn('flex justify-center fade-in-from-bottom', getDelayClass(6))}
-            >
-              <Button asChild variant='link' className='px-0'>
-                <Link href='/services'>
-                  How quoting works <ArrowRight />
-                </Link>
-              </Button>
-            </div>
-          </section>
-
-          <section className='grid items-center gap-8 md:grid-cols-2'>
-            <div className='space-y-5'>
-              <Text
-                variant='hd-xl'
-                className={cn(
-                  'tracking-tight fade-in-from-bottom md:text-4xl',
-                  getDelayClass(1)
-                )}
-              >
-                Why local businesses choose Web8th
-              </Text>
-              <div className='space-y-4 mb-8 md:mb-0'>
-                {differentiators.map((item, index) => (
-                  <div
-                    key={item.title}
-                    className={cn(
-                      'flex gap-3 fade-in-from-bottom',
-                      getDelayClass(index + 3)
-                    )}
+                  <h3
+                    className='font-display text-2xl font-extrabold font-stretch-[75%]
+                      transition-[font-stretch] duration-500
+                      group-hover:font-stretch-[118%] lg:text-4xl'
                   >
-                    <item.icon size={50} className='text-primary' />
-                    <div>
-                      <Text variant='label' className='font-medium'>
-                        {item.title}
-                      </Text>
-                      <Text
-                        variant='muted'
-                        size='sm'
-                        className='text-sm text-muted-foreground'
-                      >
-                        {item.description}
-                      </Text>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Right side: stacked mockup + floating stat card */}
-            <div
-              className={cn('relative fade-in-from-right px-6 py-8 ', getDelayClass(3))}
-            >
-              {/* Slightly rotated background card for depth */}
-              <div
-                className='absolute inset-6 rotate-2 rounded-lg border border-border
-                  bg-muted/40 shadow-md'
-              />
-
-              {/* Main site preview */}
-              <div className='relative'>
-                <SitePreview
-                  className='drop-shadow-none shadow-md'
-                  src='/fullpage-tsengphoto.png'
-                  alt='Tseng Photo website preview'
-                  url='https://tsengphoto.ca'
-                  title='Tseng Photo'
-                />
-              </div>
-
-              {/* Floating stat card — top right */}
-              <Card
-                className='absolute -top-8 left-1/2 -translate-x-1/2 z-10 p-2 sm:p-3
-                  rotate-1 shadow-lg flex flex-row gap-1 sm:gap-4 items-center
-                  whitespace-nowrap'
-              >
-                <div className='flex items-center gap-2'>
-                  <TrendingDown className='size-5 text-primary shrink-0' />
-                  <div>
-                    <Text size='lg' className='font-semibold'>
-                      88%
-                    </Text>
-                    <Text variant='muted' size='sm' className='leading-tight'>
-                      cost reduction
-                    </Text>
-                  </div>
-                </div>
-                <Separator orientation='vertical' className='h-8' />
-                <div className='flex items-center gap-2'>
-                  <Users className='size-5 text-primary shrink-0' />
-                  <div>
-                    <Text size='lg' className='font-semibold'>
-                      6+
-                    </Text>
-                    <Text variant='muted' size='sm' className='leading-tight'>
-                      clients served
-                    </Text>
-                  </div>
-                </div>
-                <Separator orientation='vertical' className='h-8' />
-                <div className='flex items-center gap-2'>
-                  <FlaskConical className='size-5 text-primary shrink-0' />
-                  <div>
-                    <Text size='lg' className='font-semibold'>
-                      4+
-                    </Text>
-                    <Text variant='muted' size='sm' className='leading-tight'>
-                      years building
-                    </Text>
-                  </div>
-                </div>
-              </Card>
-            </div>
-          </section>
-
-          <section className='space-y-6'>
-            <div className={cn('space-y-2 fade-in-from-bottom', getDelayClass(1))}>
-              <Text variant='hd-xl' className='tracking-tight md:text-4xl'>
-                A few recent builds
-              </Text>
-              <Text variant='muted' className='max-w-2xl text-muted-foreground'>
-                Real sites and tools for people and businesses in our communities.
-              </Text>
-            </div>
-            <div className='grid gap-4 md:grid-cols-2'>
-              {projects.slice(0, 4).map((project) => (
-                <SitePreview
-                  key={project.url}
-                  src={project.imgSrc}
-                  alt={project.title}
-                  url={project.url}
-                  title={project.title}
-                  description={project.description}
-                  tags={[...project.tags]}
-                />
-              ))}
-            </div>
-            <Card className='flex flex-col items-center gap-4 p-6 text-center'>
-              <div>
-                <Text variant='label' className='font-medium'>
-                  See every project we&apos;ve shipped
-                </Text>
-                <Text variant='muted' size='sm' className='text-muted-foreground'>
-                  Full breakdowns, live links, and the story behind each build.
-                </Text>
-              </div>
-              <Button asChild className='shrink-0'>
-                <Link href='/portfolio'>
-                  View full portfolio <ArrowRight />
-                </Link>
-              </Button>
-            </Card>
-          </section>
-
-          <section
-            className={cn(
-              'rounded-2xl border bg-accent/50 p-8 text-center fade-in-from-bottom',
-              getDelayClass(1)
-            )}
-          >
-            <Text variant='hd-xl' className='tracking-tight'>
-              Ready to get started?
-            </Text>
-            <Text
-              variant='muted'
-              className='mx-auto mt-3 max-w-2xl text-muted-foreground'
-            >
-              Tell us what your business needs, whether it&apos;s a new site or a tool to
-              fix a workflow that&apos;s slowing you down. We&apos;ll scope it and send
-              one flat quote, no commitment required.
-            </Text>
-            <Separator className='mx-auto my-6 max-w-md' />
-            <Button asChild size='lg'>
-              <Link href='/contact'>Get a Free Quote</Link>
-            </Button>
-          </section>
+                    {item.title}
+                  </h3>
+                  <Text variant='muted' className='max-w-lg'>
+                    {item.description}
+                  </Text>
+                </Reveal>
+              </li>
+            ))}
+          </ul>
         </div>
-      </div>
-    </div>
+      </section>
+
+      <section className='page-x pb-20 lg:pb-28'>
+        <PassingHeading lines={['Recent builds']} />
+        <div className='mt-10 space-y-16 lg:mt-14 lg:space-y-28'>
+          {projects.slice(0, 2).map((project, index) => (
+            <ProjectFeature key={project.url} project={project} flip={index % 2 === 1} />
+          ))}
+        </div>
+        <CtaButton href='/portfolio' variant='outline' className='mt-14'>
+          See all {projects.length} projects <ArrowRight />
+        </CtaButton>
+      </section>
+
+      <section className='inverted relative overflow-hidden'>
+        <DopplerRings
+          from={1.1}
+          to={-1.1}
+          className='pointer-events-none absolute top-32 -right-6 w-52 md:-top-40
+            md:-right-32 md:w-128 lg:-top-56 lg:-right-24 lg:w-160'
+        />
+        <div className='page-x relative py-20 lg:py-32'>
+          <PassingHeading lines={['How we work']} />
+          <div className='mt-56 grid grid-cols-1 gap-10 md:grid-cols-3'>
+            {howWeWork.map((item, index) => (
+              <Reveal key={item.title} index={index}>
+                <h3 className='font-display text-xl font-bold lg:text-2xl'>
+                  {item.title}
+                </h3>
+                <p className='mt-3 max-w-sm opacity-75'>{item.description}</p>
+              </Reveal>
+            ))}
+          </div>
+          <CtaButton
+            href='/services'
+            className='mt-12 bg-neutral-50 text-neutral-950 hover:bg-neutral-200
+              dark:bg-neutral-950 dark:text-neutral-50 dark:hover:bg-neutral-800'
+          >
+            How we quote
+          </CtaButton>
+        </div>
+      </section>
+
+      <section
+        className='page-x grid grid-cols-1 items-center gap-14 py-20 lg:grid-cols-2
+          lg:gap-20 lg:py-32'
+      >
+        <div>
+          <PassingHeading lines={['Two people,', 'not an agency']} />
+          <dl className='mt-10 space-y-8'>
+            {differentiators.map((item, index) => (
+              <Reveal key={item.title} index={index}>
+                <dt className='font-display text-xl font-bold'>{item.title}</dt>
+                <dd className='text-muted-foreground mt-1 max-w-md'>
+                  {item.description}
+                </dd>
+              </Reveal>
+            ))}
+          </dl>
+        </div>
+        <DopplerRings count={9} inner={120} className='mx-auto w-full max-w-xl'>
+          <Image
+            src='/okanagan.jpg'
+            alt='Okanagan Lake at sunset, with a blue and orange sky'
+            width={1200}
+            height={750}
+            sizes='(min-width: 1024px) 640px, 100vw'
+            className='size-full object-cover'
+          />
+        </DopplerRings>
+      </section>
+
+      <section className='border-t'>
+        <div className='page-x py-20 lg:py-28'>
+          <PassingHeading
+            lines={['Tell us what', 'your business', 'needs']}
+            className='text-4xl sm:text-6xl lg:text-8xl'
+          />
+          <Reveal className='mt-8 max-w-xl'>
+            <Text size='lg'>
+              A new site, or a tool to fix a workflow that&apos;s slowing you down.
+              We&apos;ll scope it and send one flat quote.
+            </Text>
+            <CtaButton href='/contact' className='mt-8'>
+              Get a free quote
+            </CtaButton>
+          </Reveal>
+        </div>
+      </section>
+    </>
   );
 }

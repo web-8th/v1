@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Geist, Geist_Mono, Merriweather } from 'next/font/google';
+import { Archivo, Geist } from 'next/font/google';
 import { Analytics } from '@vercel/analytics/next';
 
 import { Navbar } from '@/components/Navbar';
@@ -7,6 +7,7 @@ import { Footer } from '@/components/Footer';
 
 import './globals.css';
 import { ThemeProvider } from '@/components/theme-provider';
+import { MotionProvider } from '@/components/motion-provider';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { ToastProvider } from '@/contexts/ToastContext';
 import { Toaster } from '@/components/ui/sonner';
@@ -16,15 +17,11 @@ const geistSans = Geist({
   subsets: ['latin'],
 });
 
-const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
+// The width axis (62% to 125%) is what lets headings compress and stretch.
+const archivo = Archivo({
+  variable: '--font-archivo',
   subsets: ['latin'],
-});
-
-const merriweather = Merriweather({
-  variable: '--font-serif',
-  subsets: ['latin'],
-  weight: ['300', '400', '700', '900'],
+  axes: ['wdth'],
 });
 
 export const metadata: Metadata = {
@@ -87,24 +84,23 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang='en'>
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} ${merriweather.variable}
-          antialiased`}
-      >
+    <html lang='en' data-scroll-behavior='smooth' suppressHydrationWarning>
+      <body className={`${geistSans.variable} ${archivo.variable} antialiased`}>
         <script
           type='application/ld+json'
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
         <AuthProvider>
           <ThemeProvider attribute='class' defaultTheme='system' enableSystem>
-            <ToastProvider>
-              <Navbar />
-              <main>{children}</main>
-              <Footer />
-              <Toaster />
-              <Analytics />
-            </ToastProvider>
+            <MotionProvider>
+              <ToastProvider>
+                <Navbar />
+                <main>{children}</main>
+                <Footer />
+                <Toaster />
+                <Analytics />
+              </ToastProvider>
+            </MotionProvider>
           </ThemeProvider>
         </AuthProvider>
       </body>

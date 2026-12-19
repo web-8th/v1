@@ -1,47 +1,33 @@
-'use client';
+import { Check, Plus } from 'lucide-react';
 
-import { useEffect } from 'react';
-import Link from 'next/link';
-
-import { ArrowDown, ArrowRight, Check, Plus } from 'lucide-react';
-
-import {
-  Badge,
-  Button,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui';
+import { CtaButton } from '@/components/CtaButton';
+import { PassingHeading, RingGlyph } from '@/components/doppler';
+import { NonProfitFireworks } from '@/components/NonProfitFireworks';
+import { PageTitle } from '@/components/PageTitle';
+import { Reveal } from '@/components/Reveal';
 import { Text } from '@/components/Text';
-import { cn } from '@/lib/utils';
-import { useTheme } from 'next-themes';
-import { getDelayClass } from '@/utils/animations';
-import { StarsBackground } from '@/components/animate-ui/components/backgrounds/stars';
-import { FireworksBackground } from '@/components/animate-ui/components/backgrounds/fireworks';
 
-const pageTiers = [
+const pageTypes = [
   {
-    label: 'Tier 1',
     name: 'Static page',
     description:
-      'No major functionality. Best for advertising pages, about pages, team pages, and simple landing pages.',
-    examples: ['About', 'Team', 'Landing page'],
+      'No major functionality. Best for advertising pages, team pages, and simple landing pages.',
+    examples: 'About, team, landing page',
+    rings: 1,
   },
   {
-    label: 'Tier 2',
     name: 'Functional page',
     description:
       'A page that does something, like a contact form, newsletter signup, or booking request.',
-    examples: ['Contact form', 'Booking request', 'Quote request'],
+    examples: 'Contact form, booking request, quote request',
+    rings: 3,
   },
   {
-    label: 'Tier 3',
     name: 'Custom feature or tool',
     description:
-      'Built-in functionality your business runs on, like a blog, admin dashboard, client portal, or integration with your existing tools.',
-    examples: ['Blog', 'Admin dashboard', 'Client portal', 'Integrations'],
+      'Built-in functionality your business runs on, connected to the tools you already have.',
+    examples: 'Blog, admin dashboard, client portal, integrations',
+    rings: 6,
   },
 ];
 
@@ -62,12 +48,6 @@ const carePlan = [
   'Security and dependency updates',
   'Backups and uptime monitoring',
 ];
-
-const getTierBadgeClass = (index: number) => {
-  if (index === 0) return 'border-primary/50 border-2';
-  if (index === 1) return 'border-primary/70 border-4';
-  return 'border-primary border-6'; // tier 3 = full
-};
 
 const guaranteedServices = [
   {
@@ -98,341 +78,157 @@ const guaranteedServices = [
 ];
 
 export default function ServicesPage() {
-  const { resolvedTheme } = useTheme();
-  useEffect(() => {
-    const scrollToHash = () => {
-      const { hash } = window.location;
-      if (!hash) {
-        return;
-      }
-      const target = document.getElementById(hash.slice(1));
-      if (target) {
-        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    };
-
-    scrollToHash();
-    window.addEventListener('hashchange', scrollToHash);
-    return () => window.removeEventListener('hashchange', scrollToHash);
-  }, []);
-
   return (
-    <div>
-      {/* Hero */}
-      <section
-        className='relative flex h-screen flex-col items-center justify-center gap-4 px-6
-          overflow-hidden text-center'
+    <>
+      <PageTitle
+        lines={['From a simple', 'site to the', 'tools you', 'run on']}
+        action={<CtaButton href='#pricing'>How we quote</CtaButton>}
       >
-        <StarsBackground className='absolute inset-0 rounded-xl' />
-        <div className='relative z-10 flex max-w-3xl flex-col items-center gap-4'>
-          <Text
-            variant='hd-xxl'
-            className={cn(
-              'tracking-tight fade-in-from-bottom not-dark:text-background',
-              getDelayClass(1)
-            )}
-          >
-            From a simple site to the tools that run your business
+        We price by what each page needs to do, from a simple landing page up to a full
+        admin dashboard, and fix what we build if it breaks.
+      </PageTitle>
+
+      <section id='pricing' className='page-x scroll-mt-16 py-20 lg:py-28'>
+        <PassingHeading lines={['How we quote', 'pages']} />
+        <Reveal className='mt-5 max-w-2xl'>
+          <Text size='lg'>
+            A website is usually a mix of page types. We price each page by the work it
+            needs, then give you one flat quote for the whole job.
           </Text>
-          <Text
-            variant='muted'
-            className={cn(
-              'not-dark:text-muted-background fade-in-from-bottom ',
-              getDelayClass(2)
-            )}
-          >
-            One quote, one job. We price by what each page needs to do, from a simple
-            landing page up to a full admin dashboard, and fix what we build if it breaks.
-          </Text>
-          <Button asChild className={cn('mt-4 fade-in-from-bottom', getDelayClass(3))}>
-            <Link href='#pricing'>
-              How we quote <ArrowDown />
-            </Link>
-          </Button>
+        </Reveal>
+        <div className='mt-12 grid grid-cols-1 gap-12 md:grid-cols-3 md:gap-8'>
+          {pageTypes.map((type, index) => (
+            <Reveal key={type.name} index={index}>
+              <RingGlyph count={type.rings} />
+              <h3 className='font-display mt-5 text-xl font-bold lg:text-2xl'>
+                {type.name}
+              </h3>
+              <Text variant='muted' className='mt-2 max-w-sm'>
+                {type.description}
+              </Text>
+              <Text size='sm' className='mt-3'>
+                {type.examples}
+              </Text>
+            </Reveal>
+          ))}
         </div>
       </section>
 
-      <div
-        id='pricing'
-        className='py-16 container mx-auto flex w-full max-w-6xl flex-col gap-14 px-4
-          sm:px-6 border-x lg:px-8'
-      >
-        <section className='space-y-6'>
-          <div className={cn('space-y-2 fade-in-from-bottom', getDelayClass(1))}>
-            <Text variant='hd-xl' className='tracking-tight md:text-4xl'>
-              How we quote pages
-            </Text>
-            <Text variant='muted' className='max-w-3xl text-muted-foreground'>
-              A website is usually a mix of page types. We price each page by the work it
-              actually needs, so a simple about page costs less than a page with forms,
-              bookings, or a custom tool behind it. You get one flat quote for the whole
-              job.
-            </Text>
-          </div>
-          <div className='grid gap-4 md:grid-cols-3'>
-            {pageTiers.map((tier, index) => (
-              <Card
-                key={tier.label}
-                className={cn(
-                  'fade-in-from-bottom',
-                  getDelayClass(index + 3),
-                  getTierBadgeClass(index)
-                )}
-              >
-                <CardHeader className='gap-3'>
-                  <Badge variant='outline' className='w-fit bg-primary text-white'>
-                    {tier.label}
-                  </Badge>
-                  <CardTitle>
-                    <Text>{tier.name}</Text>
-                  </CardTitle>
-                  <CardDescription>{tier.description}</CardDescription>
-                </CardHeader>
-                <CardContent className='flex flex-wrap gap-2'>
-                  {tier.examples.map((example) => (
-                    <Badge key={example} variant='secondary'>
-                      {example}
-                    </Badge>
-                  ))}
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </section>
-
-        {/* One quote, one job */}
-        <section className='flex flex-col gap-4'>
-          <Text variant='hd-xl' className={cn('fade-in-from-bottom', getDelayClass(1))}>
-            One quote. One job.
-          </Text>
-          <Text
-            variant='muted'
-            className={cn(
-              'max-w-3xl text-muted-foreground fade-in-from-bottom',
-              getDelayClass(2)
-            )}
-          >
-            Tell us what you need, whether it&apos;s a new site, a blog, a booking system,
-            or an internal tool. We scope it, quote it once, and build it. No packages, no
-            retainers, no lock-in.
-          </Text>
-          <div className='grid gap-4 md:grid-cols-2'>
-            <Card
-              className={cn(
-                'fade-in-from-bottom border-primary ring-1 ring-primary/20',
-                getDelayClass(3)
-              )}
-            >
-              <CardHeader className='gap-2'>
-                <CardTitle>
-                  <Text>If something breaks, we fix it</Text>
-                </CardTitle>
-                <CardDescription>
-                  <Badge variant='outline' className='text-muted-foreground'>
-                    Free, on every job
-                  </Badge>
-                </CardDescription>
-              </CardHeader>
-              <CardContent className='space-y-2'>
+      <section className='inverted'>
+        <div className='page-x py-20 lg:py-28'>
+          <PassingHeading lines={['One quote.', 'One job.']} />
+          <div className='mt-12 grid grid-cols-1 gap-12 md:grid-cols-2 md:gap-16'>
+            <Reveal>
+              <h3 className='font-display text-xl font-bold lg:text-2xl'>
+                If something breaks, we fix it
+              </h3>
+              <p className='mt-1 opacity-75'>Free, on every job</p>
+              <ul className='mt-5 space-y-3'>
                 {fixesCovered.map((item) => (
-                  <div key={item} className='flex items-start gap-2'>
-                    <Check className='mt-0.5 size-3.5 shrink-0 text-primary' />
-                    <Text variant='muted' size='sm'>
-                      {item}
-                    </Text>
-                  </div>
+                  <li key={item} className='flex gap-3'>
+                    <Check className='text-approach mt-0.5 size-5 shrink-0' />
+                    {item}
+                  </li>
                 ))}
-              </CardContent>
-            </Card>
-            <Card className={cn('fade-in-from-bottom', getDelayClass(4))}>
-              <CardHeader className='gap-2'>
-                <CardTitle>
-                  <Text>Bigger changes get a new quote</Text>
-                </CardTitle>
-                <CardDescription>
-                  <Badge variant='outline' className='text-muted-foreground'>
-                    Flat fee, same as the first job
-                  </Badge>
-                </CardDescription>
-              </CardHeader>
-              <CardContent className='space-y-2'>
+              </ul>
+            </Reveal>
+            <Reveal index={1}>
+              <h3 className='font-display text-xl font-bold lg:text-2xl'>
+                Bigger changes get a new quote
+              </h3>
+              <p className='mt-1 opacity-75'>Flat fee, same as the first job</p>
+              <ul className='mt-5 space-y-3'>
                 {fixesQuoted.map((item) => (
-                  <div key={item} className='flex items-start gap-2'>
-                    <Plus className='mt-0.5 size-3.5 shrink-0 text-primary' />
-                    <Text variant='muted' size='sm'>
-                      {item}
-                    </Text>
-                  </div>
+                  <li key={item} className='flex gap-3'>
+                    <Plus className='text-recede mt-0.5 size-5 shrink-0' />
+                    {item}
+                  </li>
                 ))}
-              </CardContent>
-            </Card>
+              </ul>
+            </Reveal>
           </div>
-          <Text
-            size='xs'
-            className={cn(
-              'text-muted-foreground/70 fade-in-from-bottom',
-              getDelayClass(5)
-            )}
-          >
+          <p className='mt-12 max-w-2xl text-sm opacity-75'>
             Free fixes cover what we built. Issues caused by outside edits, third-party
             services, or hosting we don&apos;t manage are quoted separately. Full terms
             are in your project agreement.
+          </p>
+        </div>
+      </section>
+
+      <section className='page-x grid grid-cols-1 gap-10 py-20 lg:grid-cols-2 lg:py-28'>
+        <div>
+          <PassingHeading lines={['Optional', 'care plan']} />
+          <Text className='mt-5 font-medium'>Billed monthly. Cancel anytime.</Text>
+        </div>
+        <Reveal className='max-w-xl'>
+          <Text size='lg'>
+            Want us to keep it running? We handle the upkeep. Content and feature work
+            stay quoted jobs.
           </Text>
+          <ul className='mt-6 space-y-3'>
+            {carePlan.map((item) => (
+              <li key={item} className='flex gap-3'>
+                <Check className='mt-0.5 size-5 shrink-0' />
+                {item}
+              </li>
+            ))}
+          </ul>
+          <CtaButton href='/contact' variant='outline' className='mt-8'>
+            Ask about care
+          </CtaButton>
+        </Reveal>
+      </section>
 
-          {/* Care plan, dashed, visually distinct */}
-          <div
-            className={cn(
-              'fade-in-from-bottom rounded-2xl border border-primary border-dashed p-6',
-              'flex flex-col items-center gap-4 text-center',
-              getDelayClass(6)
-            )}
-          >
-            <div className='flex flex-col items-center gap-3'>
-              <div className='flex flex-wrap items-center justify-center gap-2'>
-                <Text className='font-bold'>Optional care plan</Text>
-                <Badge variant='outline' className='text-muted-foreground'>
-                  Monthly · cancel anytime
-                </Badge>
+      <section className='border-t'>
+        <div className='page-x py-20 lg:py-28'>
+          <PassingHeading lines={['Included in', 'every project']} />
+          <dl className='mt-10 border-t lg:mt-14'>
+            {guaranteedServices.map((item) => (
+              <div key={item.title} className='border-b'>
+                <Reveal className='grid grid-cols-1 gap-x-8 gap-y-2 py-6 md:grid-cols-2'>
+                  <dt className='font-display text-xl font-bold'>{item.title}</dt>
+                  <dd className='text-muted-foreground max-w-xl'>{item.description}</dd>
+                </Reveal>
               </div>
-              <Text variant='muted' size='sm' className='max-w-xl text-muted-foreground'>
-                Want us to keep it running? We handle the upkeep so your site and tools
-                stay fast, secure, and online. Content and feature work stay quoted jobs.
-              </Text>
-              <div className='flex flex-wrap justify-center gap-2'>
-                {carePlan.map((item) => (
-                  <Badge key={item} variant='secondary'>
-                    <Check />
-                    {item}
-                  </Badge>
-                ))}
-              </div>
-            </div>
-            <Button asChild variant='secondary'>
-              <Link href='/contact'>
-                Ask about care <ArrowRight />
-              </Link>
-            </Button>
-          </div>
+            ))}
+          </dl>
+        </div>
+      </section>
 
-          <div
-            className={cn('flex justify-center fade-in-from-bottom', getDelayClass(7))}
-          >
-            <Button asChild>
-              <Link href='/contact'>
-                Get a Quote <ArrowRight />
-              </Link>
-            </Button>
-          </div>
-        </section>
-
-        {/* Non-profit */}
-        <section
-          className={cn(
-            `relative rounded-2xl border overflow-hidden p-6 text-center bg-accent
-            not-dark:bg-accent fade-in-from-bottom`,
-            getDelayClass(1)
-          )}
-        >
-          <FireworksBackground
-            className='absolute inset-0'
-            population={3}
-            fireworkSpeed={2}
-            fireworkSize={6}
-            particleSize={1.5}
-            particleSpeed={1.5}
-            color={resolvedTheme === 'dark' ? '#ffffff' : '#000000'}
-          />
-          <div className='relative z-10 flex gap-4 flex-col items-center justify-between'>
-            <div className='flex flex-col gap-3'>
-              <Text variant='hd-xl' className='tracking-tight text-center'>
-                Free websites for non-profits
-              </Text>
-              <div className='flex justify-center'>
-                <Text
-                  variant='muted'
-                  className='text-muted-foreground text-center max-w-xl'
-                >
-                  Are you a non-profit organization? We&apos;ll build your site at minimal
-                  charge (may incl. domain fees or other maintenance fees). If you&apos;re
-                  doing good work in your community, we want to help you show it.
-                </Text>
-              </div>
-              <div className='flex flex-wrap justify-center gap-2'>
-                {['Custom web design', 'Full development', 'On-page SEO setup'].map(
-                  (feature) => (
-                    <Badge key={feature} variant='secondary'>
-                      <Check />
-                      {feature}
-                    </Badge>
-                  )
-                )}
-              </div>
-            </div>
-            <Button asChild className='shrink-0 sm:self-center'>
-              <Link href='/contact'>
-                I&apos;m a non-profit
-                <ArrowRight />
-              </Link>
-            </Button>
-            <Text size='xs' className='text-muted-foreground/70 text-center max-w-xl'>
+      <section className='relative overflow-hidden border-t'>
+        <NonProfitFireworks />
+        <div className='page-x relative py-20 lg:py-28'>
+          <PassingHeading lines={['Free websites', 'for non-profits']} />
+          <Reveal className='mt-5 max-w-xl'>
+            <Text size='lg'>
+              If you&apos;re doing good work in your community, we want to help you show
+              it. We&apos;ll design, build, and set up SEO for your site at minimal charge
+              (may include domain or other maintenance fees).
+            </Text>
+            <Text variant='muted' size='sm' className='mt-4'>
               Non-profit projects are completed on a best-effort basis.
             </Text>
-          </div>
-        </section>
+            <CtaButton href='/contact' className='mt-8'>
+              I&apos;m a non-profit
+            </CtaButton>
+          </Reveal>
+        </div>
+      </section>
 
-        {/* Guaranteed services */}
-        <section className='space-y-4'>
-          <div className={cn('space-y-1 fade-in-from-bottom', getDelayClass(1))}>
-            <Text variant='hd-xl' className='tracking-tight'>
-              Included in every project
+      <section className='border-t'>
+        <div className='page-x py-20 lg:py-28'>
+          <PassingHeading lines={['Not sure what', 'you need?']} />
+          <Reveal className='mt-5 max-w-xl'>
+            <Text size='lg'>
+              Tell us how your business runs today and we&apos;ll recommend the simplest
+              thing that fixes it.
             </Text>
-            <Text variant='muted' className='text-muted-foreground'>
-              Every job comes with these at no extra cost.
-            </Text>
-          </div>
-          <div className='grid gap-4 sm:grid-cols-2'>
-            {guaranteedServices.map((item, index) => (
-              <Card
-                key={item.title}
-                className={cn('fade-in-from-bottom gap-0', getDelayClass(index + 1))}
-              >
-                <CardHeader className='pb-1'>
-                  <CardTitle>
-                    <Text size='sm'>{item.title}</Text>
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <Text variant='muted' size='sm' className='text-muted-foreground'>
-                    {item.description}
-                  </Text>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </section>
-
-        {/* Not sure */}
-        <section
-          className={cn(
-            'rounded-2xl border bg-muted/60 p-6 text-center fade-in-from-bottom',
-            getDelayClass(1)
-          )}
-        >
-          <Text variant='hd-xl' className='tracking-tight'>
-            Not sure what you need?
-          </Text>
-          <Text variant='muted' className='mx-auto mt-2 max-w-2xl text-muted-foreground'>
-            Tell us how your business runs today and we&apos;ll recommend the simplest
-            thing that fixes it.
-          </Text>
-          <Button asChild className='mt-5'>
-            <Link href='/contact'>
+            <CtaButton href='/contact' className='mt-8'>
               Let&apos;s talk
-              <ArrowRight />
-            </Link>
-          </Button>
-        </section>
-      </div>
-    </div>
+            </CtaButton>
+          </Reveal>
+        </div>
+      </section>
+    </>
   );
 }

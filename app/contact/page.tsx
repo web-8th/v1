@@ -5,11 +5,6 @@ import { useForm } from 'react-hook-form';
 
 import {
   Button,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
   Form,
   FormField,
   FormItem,
@@ -24,6 +19,7 @@ import {
   Spinner,
   Textarea,
 } from '@/components/ui';
+import { PageTitle } from '@/components/PageTitle';
 import { Text } from '@/components/Text';
 import { useAuth } from '@/hooks/use-auth';
 import { useToast } from '@/hooks/use-toast';
@@ -32,6 +28,19 @@ import { cn } from '@/lib/utils';
 import { getDelayClass } from '@/utils/animations';
 import Image from 'next/image';
 import Link from 'next/link';
+
+const founders = [
+  {
+    name: 'Rin Meng',
+    city: 'Kelowna, BC',
+    href: 'https://www.linkedin.com/in/rinmeng/',
+  },
+  {
+    name: 'Noah Stewart',
+    city: 'Regina, SK',
+    href: 'https://www.linkedin.com/in/nostew/',
+  },
+];
 
 export default function ContactPage() {
   const { toast } = useToast();
@@ -125,191 +134,161 @@ export default function ContactPage() {
   };
 
   return (
-    <div
-      className='nb-padding container mx-auto flex w-full max-w-6xl flex-col gap-10 px-4
-        border-x sm:px-6 lg:px-8'
-    >
-      <section className='space-y-3'>
-        <Text
-          variant='hd-xxl'
-          className={cn(
-            'text-4xl tracking-tight fade-in-from-bottom md:text-5xl',
-            getDelayClass(1)
-          )}
-        >
-          Let&apos;s build something together
-        </Text>
-        <Text
-          variant='muted'
-          className={cn(
-            'max-w-3xl text-muted-foreground fade-in-from-bottom',
-            getDelayClass(2)
-          )}
-        >
-          Whether you have a full brief or just an idea, we&apos;d love to hear from you.
-        </Text>
-      </section>
+    <>
+      <PageTitle lines={["Let's build", 'something', 'together']}>
+        A full brief or just an idea, we&apos;d love to hear from you. We&apos;ll reply
+        with a clear next step.
+      </PageTitle>
 
-      <section className='grid gap-6 lg:grid-cols-[2fr_1fr]'>
-        <Card className={cn('fade-in-from-bottom', getDelayClass(3))}>
-          <CardHeader>
-            <CardTitle>Tell us about your project</CardTitle>
-            <CardDescription>
-              Share the basics. We will reply with a clear next step.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className='space-y-4'>
-            <Form {...form}>
-              <div className='space-y-4'>
-                <div className='space-y-2'>
-                  <Label htmlFor='name'>Name</Label>
-                  <Input
-                    id='name'
-                    value={name}
-                    placeholder='John Doe'
-                    onChange={(event) => setName(event.target.value)}
-                  />
-                </div>
-
-                <div className='space-y-2'>
-                  <Label htmlFor='email'>Email</Label>
-                  <Input
-                    id='email'
-                    type='email'
-                    value={email}
-                    placeholder='john@example.com'
-                    onChange={(event) => setEmail(event.target.value)}
-                  />
-                </div>
-
-                <div className='space-y-2'>
-                  <Label htmlFor='businessName'>Business Name (optional)</Label>
-                  <Input
-                    id='businessName'
-                    value={businessName}
-                    placeholder='Acme Inc.'
-                    onChange={(event) => setBusinessName(event.target.value)}
-                  />
-                </div>
-
-                <div className='space-y-2'>
-                  <Label>Budget Range (optional)</Label>
-                  <Select value={budgetRange} onValueChange={setBudgetRange}>
-                    <SelectTrigger className='w-full'>
-                      <SelectValue placeholder='Select a range' />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value='non-profit'>I&apos;m a non-profit</SelectItem>
-                      <SelectItem value='under-2k'>Under $250</SelectItem>
-                      <SelectItem value='2k-5k'>$250 - $500</SelectItem>
-                      <SelectItem value='5k-10k'>$500 - $1,000</SelectItem>
-                      <SelectItem value='10k-plus'>$1,000+</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div className='space-y-2'>
-                  <Label htmlFor='message'>Message</Label>
-                  <Textarea
-                    id='message'
-                    value={message}
-                    placeholder='Your message here...'
-                    onChange={(event) => setMessage(event.target.value)}
-                    rows={6}
-                  />
-                </div>
-
-                {/* Honeypot. Moved offscreen rather than display:none, since some bots
-                    skip hidden inputs. Hidden from screen readers and keyboard focus. */}
-                <div
-                  aria-hidden='true'
-                  className='absolute -left-[9999px] h-px w-px overflow-hidden'
-                >
-                  <Label htmlFor='website'>Website</Label>
-                  <Input
-                    id='website'
-                    name='website'
-                    tabIndex={-1}
-                    autoComplete='off'
-                    value={website}
-                    onChange={(event) => setWebsite(event.target.value)}
-                  />
-                </div>
-
-                <FormField
-                  name='formError'
-                  render={() => (
-                    <FormItem>
-                      <FormMessage className='text-red-500 fade-in-from-bottom' />
-                    </FormItem>
-                  )}
+      <section
+        className='page-x grid grid-cols-1 gap-16 py-16 lg:grid-cols-[2fr_1fr] lg:py-24'
+      >
+        <div className={cn('fade-in-from-bottom min-w-0', getDelayClass(3))}>
+          <Form {...form}>
+            <div className='space-y-4'>
+              <div className='space-y-2'>
+                <Label htmlFor='name'>Name</Label>
+                <Input
+                  id='name'
+                  autoComplete='name'
+                  className='h-11'
+                  value={name}
+                  placeholder='John Doe'
+                  onChange={(event) => setName(event.target.value)}
                 />
-
-                <div className='flex justify-end'>
-                  <Button
-                    onClick={handleSubmit}
-                    className='w-full sm:w-auto'
-                    disabled={isSubmitting}
-                  >
-                    {isSubmitting ? 'Sending...' : 'Send Message'}
-                    {isSubmitting && <Spinner />}
-                  </Button>
-                </div>
               </div>
-            </Form>
-          </CardContent>
-        </Card>
-        <div className={cn('flex flex-col fade-in-from-bottom', getDelayClass(4))}>
-          <Text variant='hd-lg' className={cn('fade-in-from-bottom', getDelayClass(5))}>
-            Socials
-          </Text>
-          <Text size='sm' className={cn('fade-in-from-bottom', getDelayClass(6))}>
-            Here&apos;s where you can find us.
-          </Text>
-          <div className={cn('flex flex-col gap-4 mt-4', getDelayClass(7))}>
-            <Link
-              href='https://www.linkedin.com/in/nostew/'
-              target='_blank'
-              rel='noopener noreferrer'
-              className={cn(
-                `border border-foreground/40 rounded-xl h-20 drop-shadow-lg flex
-                items-center justify-between gap-4 p-4 bg-accent hover:bg-accent/50 t200e
-                fade-in-from-bottom`,
-                getDelayClass(8)
-              )}
-            >
-              <Image
-                src='/icons/linkedin-linked-in-svgrepo-com.svg'
-                alt='LinkedIn'
-                className='invert-100 not-dark:invert-0'
-                width={48}
-                height={48}
+
+              <div className='space-y-2'>
+                <Label htmlFor='email'>Email</Label>
+                <Input
+                  id='email'
+                  autoComplete='email'
+                  className='h-11'
+                  type='email'
+                  value={email}
+                  placeholder='john@example.com'
+                  onChange={(event) => setEmail(event.target.value)}
+                />
+              </div>
+
+              <div className='space-y-2'>
+                <Label htmlFor='businessName'>Business name (optional)</Label>
+                <Input
+                  id='businessName'
+                  autoComplete='organization'
+                  className='h-11'
+                  value={businessName}
+                  placeholder='Acme Inc.'
+                  onChange={(event) => setBusinessName(event.target.value)}
+                />
+              </div>
+
+              <div className='space-y-2'>
+                <Label htmlFor='budgetRange'>Budget range (optional)</Label>
+                <Select value={budgetRange} onValueChange={setBudgetRange}>
+                  <SelectTrigger
+                    id='budgetRange'
+                    className='w-full data-[size=default]:h-11'
+                  >
+                    <SelectValue placeholder='Select a range' />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value='non-profit'>I&apos;m a non-profit</SelectItem>
+                    <SelectItem value='under-2k'>Under $250</SelectItem>
+                    <SelectItem value='2k-5k'>$250 - $500</SelectItem>
+                    <SelectItem value='5k-10k'>$500 - $1,000</SelectItem>
+                    <SelectItem value='10k-plus'>$1,000+</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className='space-y-2'>
+                <Label htmlFor='message'>Message</Label>
+                <Textarea
+                  id='message'
+                  value={message}
+                  placeholder='What does your business need?'
+                  onChange={(event) => setMessage(event.target.value)}
+                  rows={6}
+                />
+              </div>
+
+              {/* Honeypot. Moved offscreen rather than display:none, since some bots
+                    skip hidden inputs. Hidden from screen readers and keyboard focus. */}
+              <div
+                aria-hidden='true'
+                className='absolute -left-[9999px] h-px w-px overflow-hidden'
+              >
+                <Label htmlFor='website'>Website</Label>
+                <Input
+                  id='website'
+                  name='website'
+                  tabIndex={-1}
+                  autoComplete='off'
+                  value={website}
+                  onChange={(event) => setWebsite(event.target.value)}
+                />
+              </div>
+
+              <FormField
+                name='formError'
+                render={() => (
+                  <FormItem>
+                    <FormMessage className='fade-in-from-bottom' />
+                  </FormItem>
+                )}
               />
-              <Text variant='hd-sm'>Noah Stewart</Text>
-            </Link>
-            <Link
-              href='https://www.linkedin.com/in/rinmeng/'
-              target='_blank'
-              rel='noopener noreferrer'
-              className={cn(
-                `border border-foreground/40 rounded-xl h-20 drop-shadow-lg flex
-                items-center justify-between gap-4 p-4 bg-accent hover:bg-accent/50 t200e
-                fade-in-from-bottom`,
-                getDelayClass(9)
-              )}
-            >
-              <Image
-                src='/icons/linkedin-linked-in-svgrepo-com.svg'
-                alt='LinkedIn'
-                className='invert-100 not-dark:invert-0'
-                width={48}
-                height={48}
-              />
-              <Text variant='hd-sm'>Rin Meng</Text>
-            </Link>
-          </div>
+
+              <div className='flex'>
+                <Button
+                  onClick={handleSubmit}
+                  className='font-display h-12 w-full rounded-full px-7 text-base
+                    font-bold sm:w-auto'
+                  disabled={isSubmitting}
+                >
+                  {isSubmitting ? 'Sending...' : 'Send message'}
+                  {isSubmitting && <Spinner />}
+                </Button>
+              </div>
+            </div>
+          </Form>
+        </div>
+
+        <div className={cn('fade-in-from-bottom', getDelayClass(4))}>
+          <Text variant='hd-lg' as='h2'>
+            Find us on LinkedIn
+          </Text>
+          <ul className='mt-4 border-t'>
+            {founders.map((founder) => (
+              <li key={founder.href} className='border-b'>
+                <Link
+                  href={founder.href}
+                  target='_blank'
+                  rel='noopener noreferrer'
+                  className='group flex items-center gap-4 py-4'
+                >
+                  <Image
+                    src='/icons/linkedin-linked-in-svgrepo-com.svg'
+                    alt=''
+                    className='size-8 dark:invert'
+                    width={32}
+                    height={32}
+                  />
+                  <span>
+                    <span
+                      className='font-display block text-lg font-bold underline-offset-4
+                        group-hover:underline'
+                    >
+                      {founder.name}
+                    </span>
+                    <span className='text-muted-foreground'>{founder.city}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
-    </div>
+    </>
   );
 }

@@ -1,8 +1,9 @@
 'use client';
 
+import { useState } from 'react';
 import { Menu } from 'lucide-react';
 import Link from 'next/link';
-import { useState } from 'react';
+import { usePathname } from 'next/navigation';
 
 import {
   Button,
@@ -12,8 +13,8 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui';
+import { Wordmark } from '@/components/Wordmark';
 import { ModeToggle } from './ModeToggle';
-import { Logo } from './Logo';
 
 const navLinks = [
   { href: '/', label: 'Home' },
@@ -25,57 +26,81 @@ const navLinks = [
 
 export function Navbar() {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
 
   return (
-    <nav className='fixed z-50 w-full border-b bg-background'>
-      <div
-        className='mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6
-          lg:px-8'
-      >
-        {/* Logo */}
-        <Logo onClick={() => setOpen(false)} />
+    <header className='bg-background fixed z-50 w-full border-b'>
+      <div className='page-x flex h-16 items-center justify-between'>
+        <Link href='/' aria-label='Web8th home' className='flex h-11 items-center'>
+          <Wordmark />
+        </Link>
 
-        {/* Desktop Navigation */}
-        <div className='hidden items-center gap-4 md:flex'>
+        <nav aria-label='Main' className='hidden items-center gap-1 md:flex'>
           {navLinks.map((link) => (
-            <Button key={link.href} variant='ghost' asChild>
-              <Link href={link.href}>{link.label}</Link>
-            </Button>
+            <Link
+              key={link.href}
+              href={link.href}
+              aria-current={pathname === link.href ? 'page' : undefined}
+              className='font-display text-muted-foreground hover:text-foreground
+                aria-[current=page]:text-foreground flex h-11 items-center px-3 text-sm
+                font-semibold transition-colors aria-[current=page]:underline
+                aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8'
+            >
+              {link.label}
+            </Link>
           ))}
-          <ModeToggle />
-        </div>
+          <ModeToggle className='ml-2' />
+        </nav>
 
-        {/* Mobile Navigation - Sheet */}
         <div className='md:hidden'>
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
-              <Button variant='outline' size='icon'>
-                <Menu className='h-6 w-6' />
-                <span className='sr-only'>Toggle menu</span>
+              <Button variant='outline' size='icon' className='size-11'>
+                <Menu className='size-6' />
+                <span className='sr-only'>Open menu</span>
               </Button>
             </SheetTrigger>
-            <SheetContent side='right' className='w-75 sm:w-100'>
+            <SheetContent
+              side='right'
+              className='w-full max-w-80'
+              aria-describedby={undefined}
+            >
               <SheetHeader>
                 <SheetTitle>
-                  <Logo onClick={() => setOpen(false)} />
+                  <Link
+                    href='/'
+                    aria-label='Web8th home'
+                    onClick={() => setOpen(false)}
+                    className='inline-flex h-11 items-center'
+                  >
+                    <Wordmark />
+                  </Link>
                 </SheetTitle>
               </SheetHeader>
-              <div className='flex flex-col gap-6'>
-                <nav className='flex flex-col gap-4 justify-center items-center'>
-                  {navLinks.map((link) => (
-                    <Button key={link.href} variant='ghost' className='w-1/2' asChild>
-                      <Link href={link.href} onClick={() => setOpen(false)}>
-                        {link.label}
-                      </Link>
-                    </Button>
-                  ))}
-                  <ModeToggle />
-                </nav>
+              <nav aria-label='Main' className='flex flex-col px-4'>
+                {navLinks.map((link, index) => (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    aria-current={pathname === link.href ? 'page' : undefined}
+                    onClick={() => setOpen(false)}
+                    style={{ animationDelay: `${index * 60}ms` }}
+                    className='fade-in-from-right font-display text-muted-foreground
+                      aria-[current=page]:text-foreground flex h-14 items-center text-3xl
+                      font-extrabold'
+                  >
+                    {link.label}
+                  </Link>
+                ))}
+              </nav>
+              <div className='mt-auto flex items-center justify-between border-t p-4'>
+                <span className='text-sm'>Light or dark</span>
+                <ModeToggle className='size-11' />
               </div>
             </SheetContent>
           </Sheet>
         </div>
       </div>
-    </nav>
+    </header>
   );
 }
