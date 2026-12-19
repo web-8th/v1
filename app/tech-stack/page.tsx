@@ -1,14 +1,15 @@
-import type { Metadata } from 'next';
 import Image from 'next/image';
 
 import { PageTitle } from '@/components/PageTitle';
 import { Reveal } from '@/components/Reveal';
+import { pageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'Tech Stack',
-  description: 'The tools Web8th builds websites and web apps with.',
-  alternates: { canonical: '/tech-stack' },
-};
+export const metadata = pageMetadata({
+  path: '/tech-stack',
+  title: 'Tech Stack | Web8th',
+  description:
+    'The tools Web8th uses to build websites and web apps, including Next.js, React, TypeScript, Tailwind CSS, and Supabase.',
+});
 
 const techStack = [
   {

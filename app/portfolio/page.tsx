@@ -1,23 +1,17 @@
-import type { Metadata } from 'next';
-
 import { CtaButton } from '@/components/CtaButton';
 import { PassingHeading } from '@/components/doppler';
 import { PageTitle } from '@/components/PageTitle';
 import { ProjectFeature } from '@/components/ProjectFeature';
 import { projects } from '@/data/projects';
+import { pageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'Portfolio',
+export const metadata = pageMetadata({
+  path: '/portfolio',
+  title: 'Web Design Portfolio | Web8th',
   description:
-    "A selection of custom websites built by Web8th for local businesses and individuals, including Don's Fences & Services, Tseng Photo, InspirED Sask, and KDT at UBC Okanagan.",
-  alternates: { canonical: '/portfolio' },
-  openGraph: {
-    title: 'Portfolio | Web8th',
-    description:
-      "A selection of custom websites built by Web8th for local businesses and individuals, including Don's Fences & Services, Tseng Photo, InspirED Sask, and KDT at UBC Okanagan.",
-    url: '/portfolio',
-  },
-};
+    "Websites built by Web8th for local businesses and groups, including Don's Fences & Services, Tseng Photo, InspirED Sask, and KDT at UBC Okanagan.",
+});
+
 export default function PortfolioPage() {
   return (
     <>

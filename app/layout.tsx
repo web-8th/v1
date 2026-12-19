@@ -11,6 +11,7 @@ import { MotionProvider } from '@/components/motion-provider';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { ToastProvider } from '@/contexts/ToastContext';
 import { Toaster } from '@/components/ui/sonner';
+import { SITE_URL } from '@/lib/seo';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -26,20 +27,10 @@ const archivo = Archivo({
   display: 'block',
 });
 
+// Titles, descriptions, and link previews are set on each page with pageMetadata.
 export const metadata: Metadata = {
-  metadataBase: new URL('https://web8th.ca'),
-  title: {
-    template: '%s | Web8th',
-    default: 'Web8th | Websites and Web Tools in Kelowna & Regina',
-  },
-  description:
-    'Web8th is a two-person studio in Kelowna, BC and Regina, SK. We build websites that do real work for your business: blogs, bookings, client portals, admin dashboards, and integrations with the tools you already use.',
-  openGraph: {
-    type: 'website',
-    siteName: 'Web8th',
-    locale: 'en_CA',
-    images: [{ url: '/icons/logo_black_bg_png_padded.png', alt: 'Web8th logo' }],
-  },
+  metadataBase: new URL(SITE_URL),
+  title: 'Web8th',
   icons: {
     icon: [
       { url: '/icons/favicon-16x16.png', sizes: '16x16', type: 'image/png' },
@@ -50,34 +41,58 @@ export const metadata: Metadata = {
   },
 };
 
+const business = { '@id': `${SITE_URL}/#business` };
+
 const jsonLd = {
   '@context': 'https://schema.org',
-  '@type': 'ProfessionalService',
-  name: 'Web8th',
-  alternateName: ['Web 8th', 'Web8', 'Web-8th'],
-  url: 'https://web8th.ca',
-  description:
-    'Web8th is a two-person web design studio serving local businesses in Kelowna, BC and Regina, SK.',
-  logo: 'https://web8th.ca/icons/logo_black_bg_png_padded.png',
-  areaServed: [
+  '@graph': [
     {
-      '@type': 'City',
-      name: 'Kelowna',
-      containedInPlace: { '@type': 'State', name: 'British Columbia' },
+      '@type': 'WebSite',
+      name: 'Web8th',
+      alternateName: ['Web 8th', 'web8th.com'],
+      url: `${SITE_URL}/`,
+      publisher: business,
     },
     {
-      '@type': 'City',
-      name: 'Regina',
-      containedInPlace: { '@type': 'State', name: 'Saskatchewan' },
+      '@type': 'ProfessionalService',
+      ...business,
+      name: 'Web8th',
+      alternateName: ['Web 8th', 'Web8', 'Web-8th'],
+      url: `${SITE_URL}/`,
+      description:
+        'Web8th is a two-person web design studio serving local businesses in Kelowna, BC and Regina, SK.',
+      logo: `${SITE_URL}/icons/logo_black_bg_png_padded.png`,
+      image: `${SITE_URL}/og.png`,
+      areaServed: [
+        {
+          '@type': 'City',
+          name: 'Kelowna',
+          containedInPlace: { '@type': 'State', name: 'British Columbia' },
+        },
+        {
+          '@type': 'City',
+          name: 'Regina',
+          containedInPlace: { '@type': 'State', name: 'Saskatchewan' },
+        },
+      ],
+      founder: [
+        {
+          '@type': 'Person',
+          name: 'Rin Meng',
+          jobTitle: 'Co-founder & Developer',
+          sameAs: ['https://www.linkedin.com/in/rinmeng/', 'https://rinm.dev'],
+        },
+        {
+          '@type': 'Person',
+          name: 'Noah Stewart',
+          jobTitle: 'Co-founder & Developer',
+          sameAs: ['https://www.linkedin.com/in/nostew/', 'https://nostew.me'],
+        },
+      ],
+      numberOfEmployees: { '@type': 'QuantitativeValue', value: 2 },
+      knowsAbout: ['Web design', 'Web development', 'SEO', 'Custom CMS'],
     },
   ],
-  founder: [
-    { '@type': 'Person', name: 'Rin Meng', jobTitle: 'Co-founder & Developer' },
-    { '@type': 'Person', name: 'Noah Stewart', jobTitle: 'Co-founder & Developer' },
-  ],
-  numberOfEmployees: { '@type': 'QuantitativeValue', value: 2 },
-  serviceType: ['Web Design', 'Web Development', 'SEO', 'Custom CMS'],
-  sameAs: ['https://www.linkedin.com/in/rinmeng/', 'https://www.linkedin.com/in/nostew/'],
 };
 
 export default function RootLayout({
