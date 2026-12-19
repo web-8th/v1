@@ -176,7 +176,7 @@ export default function HomePage() {
           from={1.1}
           to={-1.1}
           className='pointer-events-none absolute top-32 -right-6 w-52 md:-top-40
-            md:-right-32 md:w-128 lg:-top-56 lg:-right-24 lg:w-160'
+            md:-right-32 md:w-128 lg:-top-68 lg:-right-24 lg:w-160'
         />
         <div className='page-x relative py-20 lg:py-32'>
           <PassingHeading lines={['How we work']} />
@@ -233,7 +233,7 @@ export default function HomePage() {
         <div className='page-x py-20 lg:py-28'>
           <PassingHeading
             lines={['Tell us what', 'your business', 'needs']}
-            className='text-4xl sm:text-6xl lg:text-8xl'
+            className='text-[2rem] sm:text-6xl lg:text-8xl'
           />
           <Reveal className='mt-8 max-w-xl'>
             <Text size='lg'>

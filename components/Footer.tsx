@@ -47,7 +47,7 @@ export function Footer() {
                 alt="Rin Meng's website"
                 width={44}
                 height={44}
-                className='size-11 object-contain'
+                className='size-11 rounded bg-black object-contain p-1'
               />
             </Link>
             <Link href='https://nostew.me' target='_blank' rel='noopener'>

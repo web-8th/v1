@@ -1,7 +1,13 @@
 'use client';
 
-import { useRef } from 'react';
-import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
+import { useEffect, useRef } from 'react';
+import {
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from 'motion/react';
 
 import { cn } from '@/lib/utils';
 
@@ -23,6 +29,17 @@ export function PassingHeading({
     offset: ['start end', 'start start'],
   });
   const passing = useTransform(scrollYProgress, [0.05, 0.7], ['62%', '118%']);
+  const fontStretch = useMotionValue('62%');
+
+  // Set after mount, because the server cannot know the visitor's motion setting.
+  useEffect(() => {
+    if (reduceMotion) {
+      fontStretch.set('110%');
+      return;
+    }
+    fontStretch.set(passing.get());
+    return passing.on('change', (width) => fontStretch.set(width));
+  }, [fontStretch, passing, reduceMotion]);
 
   return (
     <h2
@@ -36,7 +53,7 @@ export function PassingHeading({
         <motion.span
           key={line}
           className='block whitespace-nowrap'
-          style={{ fontStretch: reduceMotion ? '110%' : passing }}
+          style={{ fontStretch }}
         >
           {line}
           {index < lines.length - 1 && ' '}
