@@ -100,7 +100,6 @@ export default function HomePage() {
     <>
       <section className='relative flex min-h-svh flex-col overflow-hidden'>
         <DopplerField
-          followPointer
           sources={[<EighthMark key='8th' className='w-9 translate-x-0.5' />]}
         />
         <div
@@ -172,8 +171,6 @@ export default function HomePage() {
 
       <section className='inverted relative overflow-hidden'>
         <DopplerRings
-          from={1.1}
-          to={-1.1}
           className='pointer-events-none absolute top-32 -right-6 w-52 md:-top-40
             md:-right-32 md:w-128 lg:-top-68 lg:-right-24 lg:w-160'
         />

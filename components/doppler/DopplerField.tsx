@@ -1,279 +1,138 @@
-'use client';
-
-import { type ReactNode, useCallback, useEffect, useRef } from 'react';
-import {
-  animate,
-  motion,
-  useAnimationFrame,
-  useInView,
-  useMotionValue,
-  useReducedMotion,
-  useSpring,
-} from 'motion/react';
-import { useTheme } from 'next-themes';
+import type { ReactNode } from 'react';
 
 import { cn } from '@/lib/utils';
 
 const WAVE_SPEED = 62; // px per second
-const EMIT_EVERY = 0.34; // seconds between rings
+const EMIT_EVERY = 0.36; // seconds between rings
 const LAP = 36; // seconds for one figure 8
-const MAX_AGE = 15; // seconds a ring lives
-const SOURCE_RADIUS = 34; // px, also the size of a newborn ring
-const POINTER_HOLD = 1500; // ms the source keeps following after the pointer stops
+const MAX_AGE = 15; // age of the oldest ring, in seconds
+const MOMENT = 3; // the point in the lap that is drawn
+const SOURCE_RADIUS = 34;
 
-type Point = { x: number; y: number };
-type Wave = Point & { vx: number; vy: number; born: number };
-type Size = { width: number; height: number };
+const round = (value: number) => Math.round(value * 10) / 10;
 
-// Same breakpoint as the text layout: beside the text on wide screens, above it on phones.
-const isWide = (width: number) => width >= 1024;
-
-/** A point on an upright figure 8. */
-function pathPoint(time: number, phase: number, { width, height }: Size): Point {
+/** A point on an upright figure 8, centred on 0, 0. */
+function pathPoint(time: number, phase: number, rx: number, ry: number) {
   const t = (time / LAP) * Math.PI * 2 + phase;
-  const wide = isWide(width);
-  const cx = width * (wide ? 0.74 : 0.5);
-  const cy = height * (wide ? 0.5 : 0.24);
-  const rx = Math.min(width * (wide ? 0.15 : 0.3), 210);
-  const ry = height * (wide ? 0.29 : 0.13);
-  return { x: cx + rx * Math.sin(2 * t), y: cy + ry * Math.cos(t) };
+  return { x: rx * Math.sin(2 * t), y: ry * Math.cos(t) };
 }
 
-interface DopplerFieldProps {
-  className?: string;
-  /** One moving source per entry. The entry is drawn on the source. */
+/** Every ring a source has given off so far, oldest first. */
+function getRings(phase: number, rx: number, ry: number) {
+  const count = Math.floor(MAX_AGE / EMIT_EVERY);
+  return Array.from({ length: count }, (_, i) => {
+    const age = (count - 1 - i) * EMIT_EVERY;
+    const at = pathPoint(MOMENT - age, phase, rx, ry);
+    const next = pathPoint(MOMENT - age + 0.05, phase, rx, ry);
+    const r = SOURCE_RADIUS + age * WAVE_SPEED;
+    const distance = Math.hypot(next.x - at.x, next.y - at.y) || 1;
+    const dx = ((next.x - at.x) / distance) * r;
+    const dy = ((next.y - at.y) / distance) * r;
+    return {
+      cx: round(at.x),
+      cy: round(at.y),
+      r: round(r),
+      ahead: { x: round(at.x + dx), y: round(at.y + dy) },
+      behind: { x: round(at.x - dx), y: round(at.y - dy) },
+      opacity: Math.round((1 - age / MAX_AGE) ** 1.6 * 100) / 100,
+    };
+  });
+}
+
+function Field({
+  id,
+  rx,
+  ry,
+  sources,
+  className,
+}: {
+  id: string;
+  rx: number;
+  ry: number;
   sources: ReactNode[];
-  followPointer?: boolean;
+  className: string;
+}) {
+  return (
+    <div className={cn('absolute size-0', className)}>
+      {sources.map((_, source) => (
+        <svg
+          key={source}
+          width='1'
+          height='1'
+          fill='none'
+          strokeWidth='1.5'
+          className='absolute overflow-visible'
+        >
+          {getRings(source * Math.PI, rx, ry).map((ring, i) => (
+            <g key={i}>
+              <linearGradient
+                id={`${id}-${source}-${i}`}
+                gradientUnits='userSpaceOnUse'
+                x1={ring.ahead.x}
+                y1={ring.ahead.y}
+                x2={ring.behind.x}
+                y2={ring.behind.y}
+              >
+                <stop offset='0' stopColor='var(--approach)' />
+                <stop offset='0.42' stopColor='currentColor' stopOpacity='0.4' />
+                <stop offset='0.58' stopColor='currentColor' stopOpacity='0.4' />
+                <stop offset='1' stopColor='var(--recede)' />
+              </linearGradient>
+              <circle
+                cx={ring.cx}
+                cy={ring.cy}
+                r={ring.r}
+                opacity={ring.opacity}
+                stroke={`url(#${id}-${source}-${i})`}
+              />
+            </g>
+          ))}
+        </svg>
+      ))}
+      {sources.map((content, source) => {
+        const { x, y } = pathPoint(MOMENT, source * Math.PI, rx, ry);
+        return (
+          <div
+            key={source}
+            style={{ left: round(x), top: round(y) }}
+            className='absolute flex size-16 -translate-1/2 items-center justify-center'
+          >
+            {content}
+          </div>
+        );
+      })}
+    </div>
+  );
 }
 
 /**
- * Sources fly a figure 8 and give off rings at a steady beat. Rings bunch up ahead of a
- * source (blue) and spread out behind it (orange). Parent must be `relative`.
+ * A still of sources flying a figure 8. Rings bunch up ahead of a source (blue) and spread
+ * out behind it (orange). One source per entry, with the entry drawn on it. Parent must be
+ * `relative`.
  */
-export function DopplerField({ className, sources, followPointer }: DopplerFieldProps) {
-  const container = useRef<HTMLDivElement>(null);
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const size = useRef<Size>({ width: 0, height: 0 });
-  const colors = useRef({ ink: '#888', approach: '#888', recede: '#888' });
-  const waves = useRef<Wave[]>([]);
-  const clock = useRef({ now: 0, lastEmit: 0 });
-  const pointer = useRef<(Point & { at: number }) | null>(null);
-
-  const inView = useInView(container);
-  const reduceMotion = useReducedMotion();
-  const { resolvedTheme } = useTheme();
-
-  const spring = { stiffness: 14, damping: 9 };
-  const leadX = useSpring(0, spring);
-  const leadY = useSpring(0, spring);
-  const twinX = useMotionValue(0);
-  const twinY = useMotionValue(0);
-  const intro = useMotionValue(0);
-  const positions = [
-    { x: leadX, y: leadY },
-    { x: twinX, y: twinY },
-  ].slice(0, sources.length);
-  const count = positions.length;
-
-  const draw = useCallback(() => {
-    const ctx = canvas.current?.getContext('2d');
-    if (!ctx) return;
-    const { width, height } = size.current;
-    const { ink, approach, recede } = colors.current;
-    const { now } = clock.current;
-    const reach = intro.get() * MAX_AGE;
-    ctx.clearRect(0, 0, width, height);
-    ctx.lineWidth = 1.5;
-
-    for (const wave of waves.current) {
-      const age = now - wave.born;
-      if (age > reach) continue;
-      const radius = SOURCE_RADIUS + age * WAVE_SPEED;
-      const fade = (1 - age / MAX_AGE) ** 1.6;
-      const speed = Math.hypot(wave.vx, wave.vy);
-
-      ctx.beginPath();
-      ctx.arc(wave.x, wave.y, radius, 0, Math.PI * 2);
-      ctx.globalAlpha = fade * 0.4;
-      ctx.strokeStyle = ink;
-      ctx.stroke();
-
-      if (speed < 4) continue;
-      const dx = (wave.vx / speed) * radius;
-      const dy = (wave.vy / speed) * radius;
-      const shift = ctx.createLinearGradient(
-        wave.x + dx,
-        wave.y + dy,
-        wave.x - dx,
-        wave.y - dy
-      );
-      shift.addColorStop(0, approach);
-      shift.addColorStop(0.42, 'transparent');
-      shift.addColorStop(0.58, 'transparent');
-      shift.addColorStop(1, recede);
-      ctx.globalAlpha = fade * Math.min(1, speed / (WAVE_SPEED * 0.6));
-      ctx.strokeStyle = shift;
-      ctx.stroke();
-    }
-    ctx.globalAlpha = 1;
-  }, [intro]);
-
-  // Size the canvas, and fill in the rings already in the air so the first frame is full.
-  useEffect(() => {
-    const el = container.current;
-    const cv = canvas.current;
-    if (!el || !cv) return;
-
-    const resize = () => {
-      const { width, height } = el.getBoundingClientRect();
-      if (width === size.current.width && height === size.current.height) return;
-      size.current = { width, height };
-      const ratio = Math.min(window.devicePixelRatio || 1, 2);
-      cv.width = Math.round(width * ratio);
-      cv.height = Math.round(height * ratio);
-      cv.getContext('2d')?.setTransform(ratio, 0, 0, ratio, 0, 0);
-
-      const { now } = clock.current;
-      waves.current = [];
-      for (let source = 0; source < count; source++) {
-        const phase = source * Math.PI;
-        for (let born = now - MAX_AGE; born <= now; born += EMIT_EVERY) {
-          const at = pathPoint(born, phase, size.current);
-          const next = pathPoint(born + 0.05, phase, size.current);
-          waves.current.push({
-            ...at,
-            vx: (next.x - at.x) / 0.05,
-            vy: (next.y - at.y) / 0.05,
-            born,
-          });
-        }
-      }
-      clock.current.lastEmit = now;
-      const lead = pathPoint(now, 0, size.current);
-      leadX.jump(lead.x);
-      leadY.jump(lead.y);
-      const twin = pathPoint(now, Math.PI, size.current);
-      twinX.jump(twin.x);
-      twinY.jump(twin.y);
-      draw();
-    };
-
-    const observer = new ResizeObserver(resize);
-    observer.observe(el);
-    resize();
-    return () => observer.disconnect();
-  }, [count, draw, leadX, leadY, twinX, twinY]);
-
-  // Rings travel out from the source on load.
-  useEffect(() => {
-    if (reduceMotion) {
-      intro.jump(1);
-      draw();
-      return;
-    }
-    const controls = animate(intro, 1, { duration: 2.2, ease: [0.16, 1, 0.3, 1] });
-    return () => controls.stop();
-  }, [draw, intro, reduceMotion]);
-
-  useEffect(() => {
-    const el = container.current;
-    if (!el) return;
-    // Wait a frame: next-themes updates the class on <html> in its own effect.
-    const frame = requestAnimationFrame(() => {
-      const style = getComputedStyle(el);
-      colors.current = {
-        ink: style.color,
-        approach: style.getPropertyValue('--approach'),
-        recede: style.getPropertyValue('--recede'),
-      };
-      draw();
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [draw, resolvedTheme]);
-
-  // Listens on the parent, because the text sits on top of the canvas.
-  useEffect(() => {
-    const parent = container.current?.parentElement;
-    if (!parent || !followPointer) return;
-    const onMove = (event: PointerEvent) => {
-      if (event.pointerType !== 'mouse') return;
-      const box = parent.getBoundingClientRect();
-      pointer.current = {
-        x: event.clientX - box.left,
-        y: event.clientY - box.top,
-        at: performance.now(),
-      };
-    };
-    const onLeave = () => {
-      pointer.current = null;
-    };
-    parent.addEventListener('pointermove', onMove);
-    parent.addEventListener('pointerleave', onLeave);
-    return () => {
-      parent.removeEventListener('pointermove', onMove);
-      parent.removeEventListener('pointerleave', onLeave);
-    };
-  }, [followPointer]);
-
-  useAnimationFrame((_, delta) => {
-    if (!inView || reduceMotion || !size.current.width) return;
-    const time = clock.current;
-    time.now += Math.min(delta, 50) / 1000;
-
-    const held = pointer.current;
-    const following = held && performance.now() - held.at < POINTER_HOLD;
-    const lead = following ? held : pathPoint(time.now, 0, size.current);
-    leadX.set(lead.x);
-    leadY.set(lead.y);
-    const twin = pathPoint(time.now, Math.PI, size.current);
-    twinX.set(twin.x);
-    twinY.set(twin.y);
-
-    if (time.now - time.lastEmit >= EMIT_EVERY) {
-      time.lastEmit = time.now;
-      for (const { x, y } of positions) {
-        waves.current.push({
-          x: x.get(),
-          y: y.get(),
-          vx: x.getVelocity(),
-          vy: y.getVelocity(),
-          born: time.now,
-        });
-      }
-      waves.current = waves.current.filter((wave) => time.now - wave.born < MAX_AGE);
-    }
-    draw();
-  });
-
+export function DopplerField({ sources }: { sources: ReactNode[] }) {
   return (
     <div
-      ref={container}
       aria-hidden='true'
-      className={cn('pointer-events-none absolute inset-0 overflow-hidden', className)}
+      // Rings are fainter where the text sits: below on phones, to the left on desktop.
+      className='pointer-events-none absolute inset-0 overflow-hidden
+        mask-[linear-gradient(black_45%,rgb(0_0_0/0.35)_65%)]
+        lg:mask-[linear-gradient(to_right,rgb(0_0_0/0.35)_35%,black_60%)]'
     >
-      {/* Rings are fainter where the text sits. */}
-      <canvas
-        ref={canvas}
-        className='size-full mask-[linear-gradient(black_45%,rgb(0_0_0/0.35)_65%)]
-          lg:mask-[linear-gradient(to_right,rgb(0_0_0/0.35)_35%,black_60%)]'
+      <Field
+        id='field-phone'
+        rx={110}
+        ry={100}
+        sources={sources}
+        className='top-[25%] left-1/2 lg:hidden'
       />
-      {positions.map((position, index) => (
-        <motion.div
-          key={index}
-          style={{
-            x: position.x,
-            y: position.y,
-            width: SOURCE_RADIUS * 2,
-            height: SOURCE_RADIUS * 2,
-            marginLeft: -SOURCE_RADIUS,
-            marginTop: -SOURCE_RADIUS,
-          }}
-          className='bg-background absolute top-0 left-0 flex items-center justify-center
-            rounded-full'
-        >
-          {sources[index]}
-        </motion.div>
-      ))}
+      <Field
+        id='field-wide'
+        rx={190}
+        ry={225}
+        sources={sources}
+        className='top-1/2 left-[74%] hidden lg:block'
+      />
     </div>
   );
 }

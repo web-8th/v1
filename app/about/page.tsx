@@ -53,7 +53,7 @@ const principles = [
 export default function AboutPage() {
   return (
     <>
-      {/* Two sources, one for each founder, giving off rings at the same moment. */}
+      {/* Two sources, one for each founder, giving off rings in step. */}
       <section className='relative flex min-h-svh flex-col overflow-hidden border-b'>
         <DopplerField
           sources={founders.map(({ initials }) => (
@@ -106,11 +106,7 @@ export default function AboutPage() {
             {founders.map((founder, index) => (
               <div key={founder.name}>
                 {/* The two ring sets lean toward each other. */}
-                <DopplerRings
-                  from={index === 0 ? -0.2 : 0.2}
-                  to={index === 0 ? -1.1 : 1.1}
-                  className='w-full max-w-md'
-                >
+                <DopplerRings lean={index === 0 ? -1 : 1} className='w-full max-w-md'>
                   <span className='font-display text-5xl font-black font-stretch-[125%]'>
                     {founder.initials}
                   </span>
