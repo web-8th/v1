@@ -28,7 +28,9 @@ export function PassingHeading({
     target: ref,
     offset: ['start end', 'start start'],
   });
-  const passing = useTransform(scrollYProgress, [0.05, 0.7], ['62%', '118%']);
+  const width = useTransform(scrollYProgress, [0.05, 0.7], [62, 118]);
+  // Half steps look just as smooth, and skip the layout work of changes too small to see.
+  const passing = useTransform(width, (value) => `${Math.round(value * 2) / 2}%`);
   const fontStretch = useMotionValue('62%');
 
   // Set after mount, because the server cannot know the visitor's motion setting.
@@ -38,7 +40,7 @@ export function PassingHeading({
       return;
     }
     fontStretch.set(passing.get());
-    return passing.on('change', (width) => fontStretch.set(width));
+    return passing.on('change', (value) => fontStretch.set(value));
   }, [fontStretch, passing, reduceMotion]);
 
   return (

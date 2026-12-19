@@ -13,12 +13,13 @@ import {
 import { cn } from '@/lib/utils';
 
 const WAVE_SPEED = 62; // px per second
-const EMIT_EVERY = 0.36; // seconds between rings
+const EMIT_EVERY = 0.6; // seconds between rings
 const LAP = 36; // seconds for one figure 8
-const MAX_AGE = 15; // age of the oldest ring, in seconds
+const MAX_AGE = 12; // age of the oldest ring, in seconds
 const START = 3; // the point in the lap shown before any scrolling
 const TRAVEL = 14; // how much of the lap plays while the section scrolls away
 const SOURCE_RADIUS = 34;
+const WIDE = '(min-width: 64rem)'; // Tailwind's lg
 
 const round = (value: number) => Math.round(value * 10) / 10;
 
@@ -28,31 +29,39 @@ function pathPoint(time: number, phase: number, rx: number, ry: number) {
   return { x: rx * Math.sin(2 * t), y: ry * Math.cos(t) };
 }
 
-/** Every ring a source has given off by a given moment, oldest first. */
-function getRings(moment: number, phase: number, rx: number, ry: number) {
-  const count = Math.floor(MAX_AGE / EMIT_EVERY);
-  return Array.from({ length: count }, (_, i) => {
-    const age = (count - 1 - i) * EMIT_EVERY;
-    const at = pathPoint(moment - age, phase, rx, ry);
-    const next = pathPoint(moment - age + 0.05, phase, rx, ry);
-    const r = SOURCE_RADIUS + age * WAVE_SPEED;
-    const distance = Math.hypot(next.x - at.x, next.y - at.y) || 1;
-    const dx = ((next.x - at.x) / distance) * r;
-    const dy = ((next.y - at.y) / distance) * r;
-    return {
-      cx: round(at.x),
-      cy: round(at.y),
-      r: round(r),
-      ahead: { x: round(at.x + dx), y: round(at.y + dy) },
-      behind: { x: round(at.x - dx), y: round(at.y - dy) },
-      opacity: Math.round((1 - age / MAX_AGE) ** 1.6 * 100) / 100,
-    };
-  });
+const COUNT = Math.floor(MAX_AGE / EMIT_EVERY);
+
+// Oldest first, so the newest ring is drawn on top. Size and fade never change.
+const RINGS = Array.from({ length: COUNT }, (_, i) => {
+  const age = (COUNT - 1 - i) * EMIT_EVERY;
+  return {
+    age,
+    r: round(SOURCE_RADIUS + age * WAVE_SPEED),
+    opacity: Math.round((1 - age / MAX_AGE) ** 1.4 * 100) / 100,
+  };
+});
+
+/**
+ * Where a ring was given off, turned to face the way its source was heading. Every ring can
+ * then share one gradient, and scrolling changes a single attribute per ring.
+ */
+function ringTransform(time: number, phase: number, rx: number, ry: number) {
+  const at = pathPoint(time, phase, rx, ry);
+  const next = pathPoint(time + 0.05, phase, rx, ry);
+  const heading = (Math.atan2(next.y - at.y, next.x - at.x) * 180) / Math.PI;
+  return `translate(${round(at.x)} ${round(at.y)}) rotate(${round(heading)})`;
+}
+
+/** A transform, not left and top, so moving a mark never makes the page lay out again. */
+function markTransform(time: number, phase: number, rx: number, ry: number) {
+  const { x, y } = pathPoint(time, phase, rx, ry);
+  return `translate(${round(x)}px, ${round(y)}px)`;
 }
 
 function Field({
   id,
   moment,
+  wide = false,
   rx,
   ry,
   sources,
@@ -60,6 +69,8 @@ function Field({
 }: {
   id: string;
   moment: MotionValue<number>;
+  /** Shown on lg screens and up, instead of below. */
+  wide?: boolean;
   rx: number;
   ry: number;
   sources: ReactNode[];
@@ -70,24 +81,16 @@ function Field({
 
   useMotionValueEvent(moment, 'change', (now) => {
     const field = ref.current;
-    // offsetParent is null for the copy that is hidden at this screen size.
-    if (!field?.offsetParent || reduceMotion) return;
+    // Skip the copy that is hidden at this screen size.
+    if (!field || reduceMotion || window.matchMedia(WIDE).matches !== wide) return;
     field.querySelectorAll('svg[data-rings]').forEach((svg, source) => {
-      const gradients = svg.querySelectorAll('linearGradient');
-      const circles = svg.querySelectorAll('circle');
-      getRings(now, source * Math.PI, rx, ry).forEach((ring, i) => {
-        circles[i].setAttribute('cx', String(ring.cx));
-        circles[i].setAttribute('cy', String(ring.cy));
-        gradients[i].setAttribute('x1', String(ring.ahead.x));
-        gradients[i].setAttribute('y1', String(ring.ahead.y));
-        gradients[i].setAttribute('x2', String(ring.behind.x));
-        gradients[i].setAttribute('y2', String(ring.behind.y));
+      Array.from(svg.getElementsByTagName('circle')).forEach((circle, i) => {
+        const time = now - RINGS[i].age;
+        circle.setAttribute('transform', ringTransform(time, source * Math.PI, rx, ry));
       });
     });
     field.querySelectorAll<HTMLElement>('[data-source]').forEach((mark, source) => {
-      const { x, y } = pathPoint(now, source * Math.PI, rx, ry);
-      mark.style.left = `${round(x)}px`;
-      mark.style.top = `${round(y)}px`;
+      mark.style.transform = markTransform(now, source * Math.PI, rx, ry);
     });
   });
 
@@ -100,56 +103,45 @@ function Field({
           width='1'
           height='1'
           fill='none'
+          stroke={`url(#${id}-${source})`}
           strokeWidth='1.5'
           className='absolute overflow-visible'
         >
-          {getRings(START, source * Math.PI, rx, ry).map((ring, i) => (
-            <g key={i}>
-              <linearGradient
-                id={`${id}-${source}-${i}`}
-                gradientUnits='userSpaceOnUse'
-                x1={ring.ahead.x}
-                y1={ring.ahead.y}
-                x2={ring.behind.x}
-                y2={ring.behind.y}
-              >
-                <stop offset='0' stopColor='var(--approach)' />
-                <stop offset='0.42' stopColor='currentColor' stopOpacity='0.4' />
-                <stop offset='0.58' stopColor='currentColor' stopOpacity='0.4' />
-                <stop offset='1' stopColor='var(--recede)' />
-              </linearGradient>
-              <circle
-                cx={ring.cx}
-                cy={ring.cy}
-                r={ring.r}
-                opacity={ring.opacity}
-                stroke={`url(#${id}-${source}-${i})`}
-              />
-            </g>
+          {/* Across each ring, from its front edge (right) to its back edge (left). */}
+          <linearGradient id={`${id}-${source}`} x1='1' x2='0'>
+            <stop offset='0' stopColor='var(--approach)' />
+            <stop offset='0.42' stopColor='currentColor' stopOpacity='0.4' />
+            <stop offset='0.58' stopColor='currentColor' stopOpacity='0.4' />
+            <stop offset='1' stopColor='var(--recede)' />
+          </linearGradient>
+          {RINGS.map(({ age, r, opacity }) => (
+            <circle
+              key={age}
+              r={r}
+              opacity={opacity}
+              transform={ringTransform(START - age, source * Math.PI, rx, ry)}
+            />
           ))}
         </svg>
       ))}
-      {sources.map((content, source) => {
-        const { x, y } = pathPoint(START, source * Math.PI, rx, ry);
-        return (
-          <div
-            key={source}
-            data-source
-            style={{ left: round(x), top: round(y) }}
-            className='absolute flex size-16 -translate-1/2 items-center justify-center'
-          >
-            {content}
-          </div>
-        );
-      })}
+      {sources.map((content, source) => (
+        <div
+          key={source}
+          data-source
+          style={{ transform: markTransform(START, source * Math.PI, rx, ry) }}
+          className='absolute -top-8 -left-8 flex size-16 items-center justify-center'
+        >
+          {content}
+        </div>
+      ))}
     </div>
   );
 }
 
 /**
- * Sources on a figure 8. They hold still until the visitor scrolls, then fly along it. Rings bunch up ahead of a source (blue) and spread
- * out behind it (orange). One source per entry, with the entry drawn on it. Parent must be
- * `relative`.
+ * Sources on a figure 8. They hold still until the visitor scrolls, then fly along it.
+ * Rings bunch up ahead of a source (blue) and spread out behind it (orange). One source per
+ * entry, with the entry drawn on it. Parent must be `relative`.
  */
 export function DopplerField({ sources }: { sources: ReactNode[] }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -164,10 +156,8 @@ export function DopplerField({ sources }: { sources: ReactNode[] }) {
     <div
       ref={ref}
       aria-hidden='true'
-      // Rings are fainter where the text sits: below on phones, to the left on desktop.
       className='pointer-events-none absolute inset-0 overflow-hidden
-        mask-[linear-gradient(black_45%,rgb(0_0_0/0.35)_65%)]
-        lg:mask-[linear-gradient(to_right,rgb(0_0_0/0.35)_35%,black_60%)]'
+        will-change-transform'
     >
       <Field
         id='field-phone'
@@ -180,10 +170,16 @@ export function DopplerField({ sources }: { sources: ReactNode[] }) {
       <Field
         id='field-wide'
         moment={moment}
+        wide
         rx={190}
         ry={225}
         sources={sources}
         className='top-1/2 left-[74%] hidden lg:block'
+      />
+      {/* Fades the rings behind the text. Much cheaper to scroll than a CSS mask. */}
+      <div
+        className='from-background/65 absolute inset-0 bg-linear-to-t from-35%
+          to-transparent to-55% lg:bg-linear-to-r lg:to-60%'
       />
     </div>
   );

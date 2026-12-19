@@ -1,6 +1,6 @@
 'use client';
 
-import { type ReactNode, useEffect, useId, useRef } from 'react';
+import { type CSSProperties, type ReactNode, useEffect, useId, useRef } from 'react';
 import {
   type MotionValue,
   useMotionValueEvent,
@@ -95,6 +95,9 @@ function Rings({
     return `translate(${(x * percent).toFixed(2)}%, ${(y * percent).toFixed(2)}%)`;
   };
 
+  // No color when centred, full color at the logo's lean.
+  const tint = (k: number) => `${Math.round(Math.min(1, Math.abs(k)) * 100)}%`;
+
   const draw = (k: number) => {
     if (!svg.current) return;
     svg.current.querySelectorAll<SVGCircleElement>('circle').forEach((circle) => {
@@ -106,9 +109,7 @@ function Rings({
     const direction = k < 0 ? -1 : 1;
     gradient?.setAttribute('x1', String(-outer * direction));
     gradient?.setAttribute('x2', String(outer * direction));
-    svg.current
-      .querySelector('[data-shift]')
-      ?.setAttribute('opacity', Math.min(1, Math.abs(k)).toFixed(2));
+    svg.current.style.setProperty('--tint', tint(k));
     if (source.current) source.current.style.transform = sourceTransform(k);
   };
 
@@ -120,30 +121,17 @@ function Rings({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reduceMotion]);
 
-  const circles = (stroke: string) =>
-    rings.map((i) => {
-      const { x, y } = offset(i, restLean);
-      return (
-        <circle
-          key={i}
-          data-ring={i}
-          cx={x}
-          cy={y}
-          r={inner + RING_STEP * i}
-          stroke={stroke}
-        />
-      );
-    });
-
   return (
     <>
       <svg
         ref={svg}
         viewBox={`${-box} ${-box} ${box * 2} ${box * 2}`}
         fill='none'
+        stroke={`url(#${id})`}
         strokeWidth={strokeWidth}
         aria-hidden='true'
         className='absolute inset-0 size-full'
+        style={{ '--tint': tint(restLean) } as CSSProperties}
       >
         <defs>
           <linearGradient
@@ -154,14 +142,22 @@ function Rings({
             y1={0}
             y2={0}
           >
-            <stop offset='0' stopColor='var(--approach)' />
-            <stop offset='0.4' stopColor='var(--approach)' stopOpacity='0' />
-            <stop offset='0.6' stopColor='var(--recede)' stopOpacity='0' />
-            <stop offset='1' stopColor='var(--recede)' />
+            <stop
+              offset='0'
+              stopColor='color-mix(in oklab, var(--approach) var(--tint), currentColor)'
+            />
+            <stop offset='0.4' stopColor='currentColor' />
+            <stop offset='0.6' stopColor='currentColor' />
+            <stop
+              offset='1'
+              stopColor='color-mix(in oklab, var(--recede) var(--tint), currentColor)'
+            />
           </linearGradient>
         </defs>
-        <g>{circles('currentColor')}</g>
-        <g data-shift>{circles(`url(#${id})`)}</g>
+        {rings.map((i) => {
+          const { x, y } = offset(i, restLean);
+          return <circle key={i} data-ring={i} cx={x} cy={y} r={inner + RING_STEP * i} />;
+        })}
       </svg>
       {children && (
         <div
