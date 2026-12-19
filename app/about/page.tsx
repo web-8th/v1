@@ -1,3 +1,5 @@
+import Image from 'next/image';
+
 import { CtaButton } from '@/components/CtaButton';
 import {
   DopplerField,
@@ -14,6 +16,7 @@ const founders = [
   {
     name: 'Rin Meng',
     initials: 'RM',
+    photo: '/rin.jpg',
     role: 'Co-founder and developer',
     city: 'Kelowna, BC',
     bio: 'Rin focuses on frontend design and CMS setup, turning rough ideas into clean, fast sites that local owners can actually manage themselves.',
@@ -21,6 +24,7 @@ const founders = [
   {
     name: 'Noah Stewart',
     initials: 'NS',
+    photo: '/noah.jpg',
     role: 'Co-founder and developer',
     city: 'Regina, SK',
     bio: 'Noah gravitates toward the backend, architecture, data flow, and the kind of complex problems most developers avoid. He makes sure what we build can scale.',
@@ -107,13 +111,20 @@ export default function AboutPage() {
               <div key={founder.name}>
                 {/* The two ring sets lean toward each other. */}
                 <DopplerRings
+                  count={9}
+                  inner={120}
                   from={index === 0 ? -0.2 : 0.2}
                   to={index === 0 ? -1.1 : 1.1}
                   className='w-full max-w-md'
                 >
-                  <span className='font-display text-5xl font-black font-stretch-[125%]'>
-                    {founder.initials}
-                  </span>
+                  <Image
+                    src={founder.photo}
+                    alt={founder.name}
+                    width={800}
+                    height={800}
+                    sizes='320px'
+                    className='size-full object-cover'
+                  />
                 </DopplerRings>
                 <Reveal className='mt-8'>
                   <h3 className='font-display text-2xl font-extrabold lg:text-3xl'>
