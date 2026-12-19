@@ -1,38 +1,18 @@
-'use client';
-
-import { useEffect } from 'react';
-import {
-  animate,
-  motion,
-  type MotionValue,
-  useMotionValue,
-  useReducedMotion,
-  useSpring,
-  useTransform,
-} from 'motion/react';
+import type { CSSProperties } from 'react';
 
 import { cn } from '@/lib/utils';
 
-const REST = 0.42;
+const CENTER = 0.42;
+const SWEEP = 0.35; // seconds between the last letter starting and the first
 
-/** Letters ahead of the source are squeezed, letters behind it are stretched. */
-const letterWidth = (position: number, source: number) =>
-  `${(93.5 + 31.5 * Math.tanh((position - source) * 2.6)).toFixed(1)}%`;
+/** Narrow on the left, wide on the right, like the spacing of the logo's rings. */
+const letterWidth = (position: number) =>
+  `${(93.5 + 31.5 * Math.tanh((position - CENTER) * 2.6)).toFixed(1)}%`;
 
-function Letter({
-  char,
-  position,
-  source,
-}: {
-  char: string;
-  position: number;
-  source: MotionValue<number>;
-}) {
-  const fontStretch = useTransform(source, (value) => letterWidth(position, value));
-  return <motion.span style={{ fontStretch }}>{char}</motion.span>;
-}
-
-/** Page headline whose letters compress and stretch as one wave passes on load. */
+/**
+ * Page headline. Its letters start narrow and widen once on load, right to left. This is
+ * CSS only, so it runs from the first paint and does not wait for the page's scripts.
+ */
 export function DopplerHeadline({
   lines,
   className,
@@ -40,23 +20,7 @@ export function DopplerHeadline({
   lines: string[];
   className?: string;
 }) {
-  const reduceMotion = useReducedMotion();
-  const target = useMotionValue(REST);
-  const source = useSpring(target, { stiffness: 50, damping: 16 });
   const longest = Math.max(...lines.map((line) => line.length));
-
-  // One pass on load, right to left, the way the logo's source travels.
-  useEffect(() => {
-    if (reduceMotion) return;
-    target.jump(1.5);
-    source.jump(1.5);
-    const controls = animate(target, REST, {
-      duration: 1.4,
-      delay: 0.15,
-      ease: [0.3, 0, 0.2, 1],
-    });
-    return () => controls.stop();
-  }, [reduceMotion, source, target]);
 
   return (
     <h1
@@ -65,14 +29,18 @@ export function DopplerHeadline({
     >
       {lines.map((line) => (
         <span key={line} aria-hidden='true' className='block whitespace-nowrap'>
-          {Array.from(line).map((char, index) => (
-            <Letter
-              key={index}
-              char={char}
-              position={index / (longest - 1)}
-              source={source}
-            />
-          ))}
+          {Array.from(line).map((char, index) => {
+            const position = index / (longest - 1);
+            const style: CSSProperties = {
+              fontStretch: letterWidth(position),
+              animationDelay: `${((1 - position) * SWEEP).toFixed(2)}s`,
+            };
+            return (
+              <span key={index} className='letter-widen' style={style}>
+                {char}
+              </span>
+            );
+          })}
         </span>
       ))}
     </h1>

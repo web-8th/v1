@@ -22,6 +22,8 @@ const archivo = Archivo({
   variable: '--font-archivo',
   subsets: ['latin'],
   axes: ['wdth'],
+  // Headlines animate on load, so a swap from the fallback font would show as a jump.
+  display: 'block',
 });
 
 export const metadata: Metadata = {

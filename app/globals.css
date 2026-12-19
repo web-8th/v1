@@ -10,6 +10,10 @@
     @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
   }
 
+  .letter-widen {
+    animation: letter-widen 0.9s cubic-bezier(0.3, 0, 0.2, 1) both;
+  }
+
   .t200e {
     @apply transition-all duration-200 ease-in-out;
   }
@@ -158,12 +162,24 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
+/* Widens to whatever font-stretch the letter sets for itself. */
+@keyframes letter-widen {
+  from {
+    font-stretch: 62%;
+  }
+}
+
 @layer base {
   html {
     @apply scroll-smooth;
   }
   * {
     @apply border-border outline-ring/50;
+  }
+  /* Places letters at fractions of a pixel. Without it they jitter as they change width. */
+  h1,
+  h2 {
+    text-rendering: geometricPrecision;
   }
   body {
     @apply bg-background text-foreground overflow-x-clip font-sans;

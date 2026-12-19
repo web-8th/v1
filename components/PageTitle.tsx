@@ -21,7 +21,7 @@ export function PageTitle({
         className='fade-in-from-right pointer-events-none absolute -top-16 -right-40 w-96
           opacity-60 md:w-136 lg:top-1/2 lg:-mt-76 lg:-right-16 lg:w-160 lg:opacity-100'
       >
-        <DopplerRings />
+        <DopplerRings from={1.1} to={-1} />
       </div>
       <div className='page-x relative pt-36 pb-16 lg:pt-44 lg:pb-24'>
         <DopplerHeadline

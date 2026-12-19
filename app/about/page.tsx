@@ -106,7 +106,11 @@ export default function AboutPage() {
             {founders.map((founder, index) => (
               <div key={founder.name}>
                 {/* The two ring sets lean toward each other. */}
-                <DopplerRings lean={index === 0 ? -1 : 1} className='w-full max-w-md'>
+                <DopplerRings
+                  from={index === 0 ? -0.2 : 0.2}
+                  to={index === 0 ? -1.1 : 1.1}
+                  className='w-full max-w-md'
+                >
                   <span className='font-display text-5xl font-black font-stretch-[125%]'>
                     {founder.initials}
                   </span>
