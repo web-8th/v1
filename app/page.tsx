@@ -137,15 +137,14 @@ export default function HomePage() {
           <PassingHeading lines={['What we build']} />
           <ul className='mt-10 border-t lg:mt-14'>
             {whatWeBuild.map((item) => (
-              <li key={item.title} className='group border-b'>
+              <li key={item.title} className='border-b'>
                 <Reveal
                   className='grid grid-cols-1 gap-x-8 gap-y-2 py-6 md:grid-cols-2
                     md:items-center lg:py-8'
                 >
                   <h3
-                    className='font-display text-2xl font-extrabold font-stretch-[75%]
-                      transition-[font-stretch] duration-500
-                      group-hover:font-stretch-[118%] lg:text-4xl'
+                    className='font-display text-2xl font-extrabold font-stretch-[118%]
+                      lg:text-4xl'
                   >
                     {item.title}
                   </h3>

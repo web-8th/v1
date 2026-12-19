@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import {
   animate,
   motion,
@@ -32,7 +32,7 @@ function Letter({
   return <motion.span style={{ fontStretch }}>{char}</motion.span>;
 }
 
-/** Page headline whose letters compress and stretch as a wave passes, then track the mouse. */
+/** Page headline whose letters compress and stretch as one wave passes on load. */
 export function DopplerHeadline({
   lines,
   className,
@@ -40,7 +40,6 @@ export function DopplerHeadline({
   lines: string[];
   className?: string;
 }) {
-  const ref = useRef<HTMLHeadingElement>(null);
   const reduceMotion = useReducedMotion();
   const target = useMotionValue(REST);
   const source = useSpring(target, { stiffness: 50, damping: 16 });
@@ -61,14 +60,7 @@ export function DopplerHeadline({
 
   return (
     <h1
-      ref={ref}
       aria-label={lines.join(' ')}
-      onPointerMove={(event) => {
-        if (reduceMotion || event.pointerType !== 'mouse' || !ref.current) return;
-        const box = ref.current.getBoundingClientRect();
-        target.set(0.2 + ((event.clientX - box.left) / box.width) * 0.6);
-      }}
-      onPointerLeave={() => target.set(REST)}
       className={cn('font-display font-black uppercase', className)}
     >
       {lines.map((line) => (
