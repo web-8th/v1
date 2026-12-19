@@ -1,14 +1,14 @@
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui';
-import { Text } from '@/components/Text';
-import { cn } from '@/lib/utils';
-import { getDelayClass } from '@/utils/animations';
+import type { Metadata } from 'next';
 import Image from 'next/image';
+
+import { PageTitle } from '@/components/PageTitle';
+import { Reveal } from '@/components/Reveal';
+
+export const metadata: Metadata = {
+  title: 'Tech Stack',
+  description: 'The tools Web8th builds websites and web apps with.',
+  alternates: { canonical: '/tech-stack' },
+};
 
 const techStack = [
   {
@@ -78,57 +78,44 @@ const techStack = [
 
 export default function TechStack() {
   return (
-    <div className='container nb-padding mx-auto px-4'>
-      <div className='mx-auto max-w-6xl'>
-        {/* Header */}
-        <div className={cn('mb-12 text-center fade-in-from-top', getDelayClass(1))}>
-          <Text variant='hd-xxl' className='mb-4 font-bold'>
-            Tech Stack
-          </Text>
-          <Text variant='muted' className='text-muted-foreground max-w-2xl mx-auto'>
-            Built with modern, battle-tested technologies for optimal performance and
-            developer experience
-          </Text>
-        </div>
-
-        {/* Tech Stack Grid */}
-        <div className='grid gap-6 md:grid-cols-2 lg:grid-cols-3'>
-          {techStack.map((tech, index) => (
-            <Card
-              key={tech.name}
-              className={`fade-in-from-bottom ${getDelayClass(index + 1)}`}
-            >
-              <CardHeader>
-                <a
-                  className='flex items-center gap-4'
-                  href={tech.url}
-                  target='_blank'
-                  rel='noopener noreferrer'
-                >
-                  <div className='relative h-12 w-12 shrink-0'>
-                    <Image
-                      src={tech.icon}
-                      alt={`${tech.name} logo`}
-                      width={48}
-                      height={48}
-                      className='object-contain dark:invert not-dark:invert-0'
-                    />
-                  </div>
-                  <div className='flex-1 min-w-0'>
-                    <CardTitle className='text-lg'>{tech.name}</CardTitle>
-                    <CardDescription className='text-xs'>{tech.category}</CardDescription>
-                  </div>
-                </a>
-              </CardHeader>
-              <CardContent>
-                <Text variant='muted' size='sm' className='text-muted-foreground'>
-                  {tech.description}
-                </Text>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      </div>
-    </div>
+    <>
+      <PageTitle lines={['What we', 'build with']}>
+        The same set of tools on every project, so we know them well.
+      </PageTitle>
+      <ul
+        className='page-x grid grid-cols-1 gap-x-8 py-12 sm:grid-cols-2 lg:grid-cols-3
+          lg:py-20'
+      >
+        {techStack.map((tech, index) => (
+          <li key={tech.name} className='border-b'>
+            <Reveal index={index % 3}>
+              <a
+                className='group flex items-center gap-5 py-6'
+                href={tech.url}
+                target='_blank'
+                rel='noopener noreferrer'
+              >
+                <Image
+                  src={tech.icon}
+                  alt=''
+                  width={48}
+                  height={48}
+                  className='size-12 shrink-0 object-contain dark:invert'
+                />
+                <span>
+                  <span
+                    className='font-display block text-xl font-bold underline-offset-4
+                      group-hover:underline'
+                  >
+                    {tech.name}
+                  </span>
+                  <span className='text-muted-foreground'>{tech.description}</span>
+                </span>
+              </a>
+            </Reveal>
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }
