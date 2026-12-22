@@ -195,7 +195,7 @@ export default function ServicesPage() {
         </div>
       </section>
 
-      <section className='relative overflow-hidden border-t'>
+      <section className='relative overflow-clip border-t'>
         <NonProfitFireworks />
         <div className='page-x relative py-20 lg:py-28'>
           <PassingHeading lines={['Free websites', 'for non-profits']} />
