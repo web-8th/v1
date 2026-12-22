@@ -29,7 +29,8 @@ export function pageMetadata({
       description,
       images: [
         {
-          url: '/og.png',
+          // Raise the number when the image changes, or apps keep showing their saved copy.
+          url: '/og.png?v=2',
           width: 1200,
           height: 630,
           alt: 'The Web8th logo mark, an 8th inside rings that shift from orange to blue',

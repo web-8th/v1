@@ -169,6 +169,43 @@
   }
 }
 
+/* Phone and tablet version of the PassingHeading effect. Follows the scroll position. */
+@keyframes passing-heading {
+  from {
+    transform: scaleX(0.6);
+  }
+}
+
+/* The client site inside a ProjectFeature frame. */
+@keyframes site-scroll {
+  to {
+    transform: translateY(var(--travel));
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .site-frame {
+      view-timeline: --site-frame;
+    }
+
+    .site-scroll {
+      animation: site-scroll linear both;
+      animation-timeline: --site-frame;
+      animation-range: cover 25% cover 85%;
+    }
+  }
+
+  @media (width < 64rem) and (prefers-reduced-motion: no-preference) {
+    .passing-heading {
+      transform-origin: left;
+      animation: passing-heading linear both;
+      animation-timeline: view();
+      animation-range: cover 5% cover 70%;
+    }
+  }
+}
+
 @layer base {
   html {
     @apply scroll-smooth;

@@ -1,8 +1,5 @@
-'use client';
-
-import { useRef } from 'react';
+import type { CSSProperties } from 'react';
 import { SquareArrowOutUpRight } from 'lucide-react';
-import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import Image from 'next/image';
 import Link from 'next/link';
 
@@ -15,7 +12,10 @@ import { cn } from '@/lib/utils';
 const FRAME = 3 / 4; // frame height as a share of its width
 const MAX_TRAVEL = 0.9; // how much of the page slides by, in the same unit
 
-/** A client site that scrolls itself inside the frame as the visitor scrolls past. */
+/**
+ * A client site that scrolls itself inside the frame as the visitor scrolls past. The
+ * movement is the `site-scroll` class in globals.css, so no script runs while scrolling.
+ */
 export function ProjectFeature({
   project,
   flip = false,
@@ -26,26 +26,21 @@ export function ProjectFeature({
   /** Show the whole story instead of the summary. */
   full?: boolean;
 }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const reduceMotion = useReducedMotion();
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ['start end', 'end start'],
-  });
   const ratio = project.image.height / project.image.width;
-  const travel = reduceMotion ? 0 : (Math.min(ratio - FRAME, MAX_TRAVEL) / ratio) * 100;
-  const y = useTransform(scrollYProgress, [0.25, 0.85], ['0%', `${-travel}%`]);
+  const travel = (Math.min(ratio - FRAME, MAX_TRAVEL) / ratio) * 100;
 
   return (
     <article className='grid grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-12'>
       <div
-        ref={ref}
         className={cn(
-          'group aspect-4/3 overflow-hidden rounded-lg border lg:col-span-7',
+          'site-frame group aspect-4/3 overflow-hidden rounded-lg border lg:col-span-7',
           flip && 'lg:order-last'
         )}
       >
-        <motion.div style={{ y }}>
+        <div
+          className='site-scroll'
+          style={{ '--travel': `${-travel}%` } as CSSProperties}
+        >
           <Image
             src={project.image.src}
             alt={`The ${project.title} website`}
@@ -55,7 +50,7 @@ export function ProjectFeature({
             className='block h-auto w-full transition-transform duration-500
               group-hover:scale-[1.03]'
           />
-        </motion.div>
+        </div>
       </div>
       <Reveal className='min-w-0 lg:col-span-5'>
         <h3

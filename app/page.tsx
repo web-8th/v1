@@ -1,4 +1,3 @@
-import Image from 'next/image';
 import { ArrowRight } from 'lucide-react';
 
 import { CtaButton } from '@/components/CtaButton';
@@ -161,7 +160,7 @@ export default function HomePage() {
         </CtaButton>
       </section>
 
-      <section className='inverted relative overflow-hidden'>
+      <section className='inverted relative overflow-clip'>
         <DopplerRings
           from={1.1}
           to={-1.1}
@@ -208,14 +207,7 @@ export default function HomePage() {
           </dl>
         </div>
         <DopplerRings count={9} inner={120} className='mx-auto w-full max-w-xl'>
-          <Image
-            src='/okanagan.jpg'
-            alt='Okanagan Lake at sunset, with a blue and orange sky'
-            width={1200}
-            height={750}
-            sizes='(min-width: 1024px) 640px, 100vw'
-            className='size-full object-cover'
-          />
+          <EighthMark className='w-3/5 translate-x-[4%]' />
         </DopplerRings>
       </section>
 

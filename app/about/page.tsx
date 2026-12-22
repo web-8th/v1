@@ -103,7 +103,7 @@ export default function AboutPage() {
         </Reveal>
       </section>
 
-      <section id='meet-the-team' className='scroll-mt-16 overflow-hidden border-t'>
+      <section id='meet-the-team' className='scroll-mt-16 overflow-clip border-t'>
         <div className='page-x py-20 lg:py-28'>
           <PassingHeading lines={['Meet the team']} />
           <div className='mt-10 grid grid-cols-1 gap-16 md:grid-cols-2 md:gap-10'>
