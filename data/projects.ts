@@ -52,6 +52,6 @@ export const projects: Project[] = [
       "A website built for the Kpop Dance Team (KDT), a club under the SUO at the University of British Columbia Okanagan. We led the website's development and ongoing maintenance as Digital Producer, including a custom CMS that lets the club manage their own content (links, member positions, contacts, and sponsors) without needing a developer. Now on its fourth version, the site is built for speed and discoverability.",
     tags: ['Web Design', 'SEO', 'Custom CMS'],
     url: 'https://kdtsuo.vercel.app',
-    image: { src: '/fullpage-kdtsuo.png', width: 2560, height: 5437 },
+    image: { src: '/fullpage-kdtsuo.png', width: 2560, height: 7142 },
   },
 ];
